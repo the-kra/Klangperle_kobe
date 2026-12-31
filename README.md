@@ -4,6 +4,8 @@ Rauscharmer Vorverstärker für Moving-Coil-Tonabnehmer (Plattenspieler) nach ei
 als zweikanalige Platine in KiCad. Ein MC-System liefert nur Bruchteile eines Millivolts; die Schaltung hebt
 das Signal um den Faktor 10 bis 200 an, damit es in einen normalen MM-Phono-Eingang passt.
 
+*Wahrscheinlich das letzte Projekt in 2026 – aber nicht ganz sicher.*
+
 ![3D-Ansicht der Platine](fertigung/3d/movcol_stereo_schraeg.png)
 
 ## Herunterladen
