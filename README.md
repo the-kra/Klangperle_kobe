@@ -66,6 +66,26 @@ sind es 25–30 mA je Schiene.
   OPA2134 oder LF412; ein bipolarer Typ passt dort wegen der 2,2 MΩ im Servo nicht.
 - Leiterbahnen 0,5 mm, Mindestabstand 0,2 mm, kleinste Bohrung 0,4 mm
 
+## Variante v2: 100 × 60 mm
+
+Dieselbe Schaltung auf kleinerer Fläche. Die Widerstände stehen (Rastermaß 5,08 mm), die Dioden liegen im
+Rastermaß 7,62 mm; alle übrigen Bauteile, die Klemmenbelegung und die Steckbrücken sind gleich. Die große Platine
+bleibt als v1 erhalten.
+
+![3D-Ansicht der Platine v2](fertigung/v2_100x60/3d/movcol_v2_schraeg.png)
+
+| Was | Datei |
+|---|---|
+| Gerber- und Bohrdaten v2 | [fertigung/v2_100x60/movcol_v2_gerber.zip](fertigung/v2_100x60/movcol_v2_gerber.zip) |
+| Schaltplan v2 als PDF | [fertigung/v2_100x60/schaltplan/movcol_v2_schaltplan.pdf](fertigung/v2_100x60/schaltplan/movcol_v2_schaltplan.pdf) |
+| Stückliste v2 | [fertigung/v2_100x60/schaltplan/movcol_v2_stueckliste.csv](fertigung/v2_100x60/schaltplan/movcol_v2_stueckliste.csv) |
+| 3D-Modell v2 (STEP) | [fertigung/v2_100x60/3d/movcol_v2.step](fertigung/v2_100x60/3d/movcol_v2.step) |
+| KiCad-Dateien v2 | [v2/](v2/) |
+
+Zu beachten: Die Bezeichner der stehenden Widerstände liegen unter dem Bauteil und sind nach dem Bestücken verdeckt –
+vor dem Löten nach Aufdruck und Stückliste bestücken. Leiterbahnbreite 0,4 mm (v1: 0,5 mm). Erzeugt wird die v2 mit
+`tools/gen_pcb_v2.py`.
+
 ## Simulator
 
 `fertigung/simulator/movcol_simulator.html` ist eine einzelne HTML-Datei ohne Abhängigkeiten. Sie rechnet für

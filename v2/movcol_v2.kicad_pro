@@ -1,0 +1,23 @@
+{
+  "meta": {
+    "filename": "movcol.kicad_pro",
+    "version": 1
+  },
+  "net_settings": {
+    "classes": [
+      {
+        "name": "Default",
+        "clearance": 0.2,
+        "track_width": 0.5,
+        "via_diameter": 0.8,
+        "via_drill": 0.4
+      }
+    ]
+  },
+  "sheets": [
+    [
+      "1d1dc085-0d21-441f-b65e-a6bd597df54e",
+      "Root"
+    ]
+  ]
+}
