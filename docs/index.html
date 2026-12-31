@@ -208,7 +208,8 @@
     <div class="card">
       <h2>Platine in 3D</h2>
       <div class="pcbsel">
-        <button type="button" data-pcb="v2" class="on">v2 · 100 × 60 mm</button>
+        <button type="button" data-pcb="v3" class="on">v3 · SMD · 66 × 44 mm</button>
+        <button type="button" data-pcb="v2">v2 · 100 × 60 mm</button>
         <button type="button" data-pcb="v1">v1 · 130 × 80 mm</button>
         <span id="pcbInfo"></span>
       </div>
@@ -218,7 +219,7 @@
       </model-viewer>
       <div class="legend">
         <span>Ziehen = drehen · Mausrad oder zwei Finger = zoomen · mit zwei Fingern bzw. rechter Maustaste verschieben</span>
-        <span id="pcbState">Das Modell wird aus dem Netz geladen (rund 2,5 MB).</span>
+        <span id="pcbState">Das Modell wird aus dem Netz geladen (2,5 bis 4 MB).</span>
       </div>
     </div>
     <div class="card">
@@ -2522,6 +2523,7 @@ update();
   // Die Modelle liegen neben der Online-Seite; die heruntergeladene Datei holt sie von dort.
   const base = location.protocol === "file:" ? "https://the-kra.github.io/Klangperle_kobe/" : "";
   const PCB = {
+    v3: ["platine_v3.glb", "SMD-Bauteile, ICs im Sockel, 78 Bauteile"],
     v2: ["platine_v2.glb", "Widerstände stehend, 78 Bauteile"],
     v1: ["platine_v1.glb", "Widerstände liegend, 78 Bauteile"]
   };
@@ -2529,13 +2531,13 @@ update();
   function show(v) {
     document.querySelectorAll(".pcbsel button").forEach(b => b.classList.toggle("on", b.dataset.pcb === v));
     document.getElementById("pcbInfo").textContent = PCB[v][1];
-    state.textContent = "Das Modell wird aus dem Netz geladen (rund 2,5 MB).";
+    state.textContent = "Das Modell wird aus dem Netz geladen (2,5 bis 4 MB).";
     mv.src = base + PCB[v][0];
   }
   mv.addEventListener("load", () => { state.textContent = "Modell geladen."; });
   mv.addEventListener("error", () => { state.textContent = "Das Modell konnte nicht geladen werden – dafür ist eine Internetverbindung nötig."; });
   document.querySelectorAll(".pcbsel button").forEach(b => b.addEventListener("click", () => show(b.dataset.pcb)));
-  show("v2");
+  show("v3");
 })();
 </script>
 </body>

@@ -86,6 +86,35 @@ Zu beachten: Die Bezeichner der stehenden Widerstände liegen unter dem Bauteil 
 vor dem Löten nach Aufdruck und Stückliste bestücken. Leiterbahnbreite 0,4 mm (v1: 0,5 mm). Erzeugt wird die v2 mit
 `tools/gen_pcb_v2.py`.
 
+## Variante v3: SMD, 66 × 44 mm
+
+Die kleinste Fassung, gedacht für die Bestückung beim Fertiger. Widerstände und Kondensatoren in 0805/1206,
+Transistoren MMBT4403 (SOT-23), Dioden B5819W (SOD-123), Elkos als SMD-Becher. Die beiden ICs bleiben im
+DIP-8-Sockel und sind tauschbar; Klemmen (Rastermaß 3,5 mm) und Steckbrücken sind bedrahtet. Alle SMD-Bauteile
+sitzen auf der Oberseite.
+
+![3D-Ansicht der Platine v3](fertigung/v3_smd_66x44/3d/movcol_v3_schraeg.png)
+
+| Was | Datei |
+|---|---|
+| Gerber- und Bohrdaten v3 | [fertigung/v3_smd_66x44/movcol_v3_gerber.zip](fertigung/v3_smd_66x44/movcol_v3_gerber.zip) |
+| Stückliste v3 | [fertigung/v3_smd_66x44/schaltplan/movcol_v3_stueckliste.csv](fertigung/v3_smd_66x44/schaltplan/movcol_v3_stueckliste.csv) |
+| Bestückungspositionen (SMD) | [fertigung/v3_smd_66x44/bestueckung/movcol_v3_positionen.csv](fertigung/v3_smd_66x44/bestueckung/movcol_v3_positionen.csv) |
+| Bestückungsplan mit Bezeichnern | [fertigung/v3_smd_66x44/bestueckung/movcol_v3_bestueckungsplan.pdf](fertigung/v3_smd_66x44/bestueckung/movcol_v3_bestueckungsplan.pdf) |
+| Schaltplan v3 als PDF | [fertigung/v3_smd_66x44/schaltplan/movcol_v3_schaltplan.pdf](fertigung/v3_smd_66x44/schaltplan/movcol_v3_schaltplan.pdf) |
+| 3D-Modell v3 (STEP) | [fertigung/v3_smd_66x44/3d/movcol_v3.step](fertigung/v3_smd_66x44/3d/movcol_v3.step) |
+| KiCad-Dateien v3 | [v3/](v3/) |
+
+Zu beachten:
+
+- Die Bezeichner der kleinen Bauteile stehen nicht auf der Platine, sondern im Bestückungsplan.
+- Die Koppel- und Servokondensatoren (C5 1 µF, C6 100 nF, C8 2,2 µF) sind hier Keramik im 1206-Gehäuse statt Folie.
+  Für C6 nach Möglichkeit C0G/NP0 nehmen, für C5 X7R mit 50 V; klanglich ist Folie (v1, v2) die bessere Wahl.
+- Der MMBT4403 hat denselben Chip wie der 2N4403, aber eine andere Anschlussfolge; sie ist im Schaltbild v3 berücksichtigt.
+- Die Drehwinkel in der Positionsdatei sind die von KiCad. Manche Fertiger zählen anders – vor der Bestellung in der
+  Vorschau des Fertigers prüfen. Verfügbarkeit und Preise der Bauteile sind nicht geprüft.
+- Leiterbahnbreite 0,3 mm, Durchkontaktierungen 0,7/0,3 mm. Erzeugt wird die v3 mit `tools/gen_pcb_v3.py`.
+
 ## Simulator
 
 `fertigung/simulator/movcol_simulator.html` ist eine einzelne HTML-Datei ohne Abhängigkeiten. Sie rechnet für
@@ -137,7 +166,7 @@ Schaltbild und Platine sind nicht von Hand gezeichnet, sondern werden erzeugt:
 
 ## Simulator online
 
-Die Online-Seite zeigt außerdem beide Platinen als drehbares 3D-Modell, umschaltbar zwischen v1 und v2.
+Die Online-Seite zeigt außerdem beide Platinen als drehbares 3D-Modell, umschaltbar zwischen v1, v2 und v3.
 
 Mit aktivierten GitHub Pages läuft der Simulator direkt im Browser: <https://the-kra.github.io/Klangperle_kobe/>
 
