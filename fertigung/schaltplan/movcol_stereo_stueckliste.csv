@@ -32,4 +32,5 @@
 "R9,R109","33","Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal","2"
 "R11,R111","150","Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal","2"
 "R12,R112","360","Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal","2"
+"R16-R18,R116-R118","10","Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal","6"
 "Tr1-Tr3,Tr101-Tr103","2N4403","Package_TO_SOT_THT:TO-92_Inline","6"

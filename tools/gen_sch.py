@@ -19,6 +19,8 @@ SRC = os.path.join(ROOT, "original", "movcol.kicad_sch")
 DST = os.path.join(ROOT, "movcol.kicad_sch")
 DY = 180.0
 
+EMITTER_X = (102.62, 127.62, 152.62)      # Emitteranschluesse von Tr1..Tr3 im Originalblatt
+EMITTER_R = "10"                          # Ohm; gleicht die Stromaufteilung der drei Transistoren aus
 CH_LABELS = {"IN", "B", "E", "COLL", "OUT1", "OUT", "SERVO"}
 RAIL = "VNEG_FILT"
 SHARED_REFS = {"R5", "C7", "I1", "C8", "V1", "V2", "V3"}
@@ -206,6 +208,28 @@ def main():
             tail.append(x)
         else:
             items.append(x)
+
+    # ---- Emitterwiderstaende R16..R18: je einer zwischen Emitter und gemeinsamem Emitterknoten ----
+    r7 = next(it for it in items if it[0] == "symbol" and ref_of(it) == "R7")
+    added = []
+    for i, tx in enumerate(EMITTER_X):
+        w = next(it for it in items if it[0] == "wire" and set(wire_key(it)) == {(tx, 94.92), (tx, 85.0)})
+        for p in findall(find(w, "pts"), "xy"):
+            if num(p[2]) == 85.0:
+                p[2] = fmt(93.81)                 # Emitter -> unterer Anschluss des Widerstands
+        added.append(parse('(wire (pts (xy %s 86.19) (xy %s 85)) (stroke (width 0) (type default)) (uuid "%s"))'
+                           % (fmt(tx), fmt(tx), uid())))
+        r = copy.deepcopy(r7)
+        ox, oy = pos_of(r)
+        shift(r, tx - ox, 90.0 - oy)
+        new_uuids(r)
+        set_ref(r, "R%d" % (16 + i))
+        prop(r, "Value")[2] = Q(EMITTER_R)
+        sp = prop(r, "Sim.Params")
+        if sp is not None:
+            sp[2] = Q("r=%s" % EMITTER_R)
+        added.append(r)
+    items.extend(added)
 
     left, shared, right = [], [], []
     templates = {}

@@ -161,6 +161,8 @@
       <input type="range" id="Rbb" min="5" max="100" step="1" value="40">
       <label><span>Stromverstärkung β</span> <b id="vBeta"></b></label>
       <input type="range" id="Beta" min="80" max="400" step="1" value="216">
+      <label><span>Emitterwiderstand R16 – R18 je Transistor</span> <b id="vRe"></b></label>
+      <input type="range" id="Re" min="0" max="22" step="1" value="10">
     </div>
 
     <div>
@@ -292,7 +294,7 @@
   <p class="note">
     <b>Was das Modell rechnet:</b> Verstärkung aus dem Gegenkopplungsteiler (R7 = 3,3 Ω gegen die über die Steckbrücke gewählte Kette R8…R12),
     Belastung des Tonabnehmers durch R1, die drei Hochpässe (C2 am Eingang, DC-Servo IC2 mit R13/C6, Ausgang C5 mit R14 und der Last),
-    die Gleichstrom-Arbeitspunkte der drei parallelen PNP-Transistoren, das thermische sowie Schrot-Rauschen der Eingangsstufe
+    die Gleichstrom-Arbeitspunkte der drei parallelen PNP-Transistoren samt ihrer Emitterwiderstände R16 – R18, das thermische sowie Schrot-Rauschen der Eingangsstufe
     und den Klirrfaktor, den die gekrümmte Kennlinie der Transistoren nach Abzug der Gegenkopplung übrig lässt (dazu das Abschneiden an der Versorgung).
     Das FFT-Spektrum, die Rechteckantwort (IIR-Filter) und der bewertete Rauschabstand (A-Kurve, RIAA) werden aus denselben Größen gebildet.
     Schaltbild und Oszilloskop zeigen die aus dem Modell gerechneten Knotenspannungen (Sinus, eingeschwungen), keine Schaltvorgänge.
@@ -1185,7 +1187,7 @@ function volts(v) {
 
 function inputs() {
   return { lvl: +$("Lvl").value, Rs: +$("Rs").value, Vin: +$("Vin").value * 1e-3, RL: +$("RL").value * 1e3,
-           Vs: +$("Vs").value, Rbb: +$("Rbb").value, beta: +$("Beta").value };
+           Vs: +$("Vs").value, Rbb: +$("Rbb").value, beta: +$("Beta").value, Re: +$("Re").value };
 }
 
 // Gleichstrom-Arbeitspunkt: der Servo haelt den Ausgang auf 0 V, der Emitter liegt praktisch auf Masse.
@@ -1196,7 +1198,7 @@ function dcPoint(p) {
     vfilt = vneg + R5 * 2 * ic;                       // R5 fuehrt den Strom beider Kanaele
     const vbe = VT * Math.log(ic / 3 / IS);           // je Transistor ein Drittel
     const ib = ic / p.beta;
-    vb = -vbe;                                        // Emitter ~ 0 V
+    vb = -(vbe + ic / 3 * p.Re);                      // Emitterknoten ~ 0 V, dazu der Abfall am Emitterwiderstand
     const vcNew = (vb - ib * par(R2, R3)) * (R2 + R3) / R2;
     vc += 0.3 * (vcNew - vc);
     ic = Math.max(1e-6, (vc - vfilt) / R4);
@@ -1209,7 +1211,8 @@ function model(p) {
   const G = 1 + Rf / R7;
   const dc = dcPoint(p);
   const gm = dc.ic / VT;
-  const gmEff = gm / (1 + gm * par(R7, Rf));        // wirksame Steilheit: R7 || Rf liegt im Emitterkreis
+  const re3 = p.Re / 3;                             // drei Emitterwiderstaende wirken parallel
+  const gmEff = gm / (1 + gm * (par(R7, Rf) + re3)); // wirksame Steilheit: R7 || Rf und Re/3 liegen im Emitterkreis
   const aSrc = R1 / (p.Rs + R1);
   const aOut = p.RL / (R15 + p.RL);
   const fIn = 1 / (2 * Math.PI * C2 * (par(R2, R3) + par(p.Rs, R1)));
@@ -1221,9 +1224,9 @@ function model(p) {
     return aSrc * G * aOut * hp(fIn) * hp(fServo) * hp(fOut) / Math.hypot(1, f / fHf);
   };
   // Rauschen, auf den Eingang bezogen (V^2/Hz)
-  const rEq = p.Rbb / 3 + 1 / (2 * gm) + par(R7, Rf);
+  const rEq = p.Rbb / 3 + 1 / (2 * gm) + par(R7, Rf) + re3;
   // dazu: Schrotrauschen des Basisstroms an den Widerstaenden im Eingangskreis
-  const enB = Math.sqrt(2 * QE * dc.ic / p.beta) * (par(p.Rs, R1) + p.Rbb / 3 + par(R7, Rf));
+  const enB = Math.sqrt(2 * QE * dc.ic / p.beta) * (par(p.Rs, R1) + p.Rbb / 3 + par(R7, Rf) + re3);
   // und die zweite Stufe (IC1-Spannungs- und Stromrauschen, Waermerauschen von R4), geteilt durch die Verstaerkung der ersten
   const en2 = Math.sqrt(EN_OA ** 2 + (IN_OA * R4) ** 2 + kT4 * R4) / (gmEff * R4);
   const enAmp = Math.hypot(Math.sqrt(kT4 * rEq), enB, en2);
@@ -1231,7 +1234,7 @@ function model(p) {
   const enTot = Math.hypot(enAmp, enSrc);
   const bw = 20000 - 20;
   const vnIn = enTot * Math.sqrt(bw);
-  return { Rf, G, dc, gm, gmEff, aSrc, aOut, fIn, fServo, fOut, H, enAmp, enSrc, enTot, vnIn, rEq, enB, en2 };
+  return { Rf, G, dc, gm, gmEff, re3, aSrc, aOut, fIn, fServo, fOut, H, enAmp, enSrc, enTot, vnIn, rEq, enB, en2 };
 }
 
 // Klirrfaktor der Eingangsstufe: Die Transistoren liefern den Signalstrom i = Uaus / |Zf| in die zweite Stufe.
@@ -1239,7 +1242,7 @@ function model(p) {
 // (lokal ueber R7 || Rf, global ueber IC1) teilt das durch F = 1 + gm (Rp + beta Zf), ausgewertet bei der Oberwelle.
 function zf(f) { const fz = 1 / (2 * Math.PI * R6 * C4); return { re: R6 / (1 + (f / fz) ** 2), im: -R6 * (f / fz) / (1 + (f / fz) ** 2) }; }
 function thdStage(m, f, vPeak) {
-  const beta = R7 / (R7 + m.Rf), rp = par(R7, m.Rf);
+  const beta = R7 / (R7 + m.Rf), rp = par(R7, m.Rf) + m.re3;
   const mag = z => Math.hypot(z.re, z.im);
   const F = fh => { const z = zf(fh); return Math.hypot(1 + m.gm * (rp + beta * z.re), m.gm * beta * z.im); };
   const x = vPeak / mag(zf(f)) / m.dc.ic;
@@ -1482,6 +1485,7 @@ function update() {
   $("vVs").textContent = "±" + fmt(p.Vs, 1) + " V";
   $("vRbb").textContent = p.Rbb + " Ω";
   $("vBeta").textContent = p.beta;
+  $("vRe").textContent = p.Re ? p.Re + " Ω" : "0 Ω (gebrückt)";
   const m = model(p);
   const gTot = m.H(1000);
   const vout = p.Vin * gTot;
@@ -1503,7 +1507,10 @@ function update() {
     row("Basis", fmt(d.vb, 2) + " V") +
     row("Kollektorstrom gesamt / je Transistor", fmt(d.ic * 1e3, 2) + " mA / " + fmt(d.ic * 1e3 / 3, 2) + " mA") +
     row("Steilheit der Eingangsstufe", fmt(m.gm * 1e3, 0) + " mS") +
-    row("Verlust in R5 (beide Kanäle)", fmt(R5 * Math.pow(2 * d.ic, 2) * 1e3, 1) + " mW");
+    row("Verlust in R5 (beide Kanäle)", fmt(R5 * Math.pow(2 * d.ic, 2) * 1e3, 1) + " mW") +
+    row("Spannungsabfall an R16 – R18", fmt(d.ic / 3 * p.Re * 1e3, 1) + " mV") +
+    row("Stromabweichung je 1 mV Unterschied in U<sub>BE</sub>", fmt(100 * 1e-3 / (VT + d.ic / 3 * p.Re), 1) + " % (ohne Widerstände " + fmt(100 * 1e-3 / VT, 1) + " %)") +
+    row("Rauschabstand durch R16 – R18", fmt(-10 * Math.log10((kT4 * m.rEq + kT4 * par(p.Rs, R1)) / (kT4 * (m.rEq - m.re3) + kT4 * par(p.Rs, R1))), 2) + " dB");
   $("ac").innerHTML =
     row("Signal am Verstärkereingang (nach R1)", volts(p.Vin * m.aSrc).join(" ")) +
     row("Abschwächung durch R1", fmt(20 * Math.log10(m.aSrc), 2) + " dB") +
@@ -1558,7 +1565,7 @@ function update() {
   // Typische Messwerte
   const vinMax = swing / Math.SQRT2 / (m.G * m.aSrc);
   const fRail = 1 / (2 * Math.PI * R5 * 47e-6);
-  const railGain = f => (1 / R4) * (1 / m.gm + par(R7, m.Rf)) * m.G / Math.hypot(1, f / fRail);
+  const railGain = f => m.G / (m.gmEff * R4) / Math.hypot(1, f / fRail);
   const tau = 1 / (2 * Math.PI * m.fServo);
   // Brumm am Ausgang: Welligkeit der -15-V-Schiene, gesiebt durch R5/C7, ueber R4 in die Eingangsstufe
   const ripple = +$("Hum").value * 1e-3, comb = $("Comb").checked;
@@ -1605,6 +1612,7 @@ const INFO = {
   R3:  ["56 kΩ", "Basisspannungsteiler vom Kollektor"],
   C3:  ["100 pF", "HF-Kompensation zwischen Emitter und Basis"],
   Tr:  ["3 × 2N4403", "Tr1 – Tr3 parallel: rauscharme PNP-Eingangsstufe"],
+  Re:  ["R16 – R18 · 3 × 10 Ω", "Emitterwiderstände, je einer pro Transistor: gleichen die Stromaufteilung aus, kosten etwas Rauschabstand"],
   R7:  ["3,3 Ω", "Fußpunkt der Gegenkopplung: bestimmt mit der Kette die Verstärkung"],
   R4:  ["2,2 kΩ", "Kollektorwiderstand zur gesiebten negativen Schiene"],
   R5:  ["330 Ω", "Siebwiderstand der negativen Schiene (für beide Kanäle)"],
@@ -1664,7 +1672,7 @@ function buildSchematic() {
   capV("C3", 197, 130, 200, -1);
   resV("R3", 214, 200, 280, 1); w("214,280", "270,280");
   // Transistoren
-  w("270,130", "270,176"); w("270,224", "270,280");
+  resV("Re", 270, 130, 176, -1, "R16–18"); w("270,224", "270,280");
   part("Tr", '<path class="p" d="M232 200H250M250 184V216M250 193L270 176M250 207L270 224"/><path class="p" d="M262 183l-9 2 5 6z"/>' + t(278, 196, "Tr1–3", "ref") + t(278, 209, "3 × parallel"), 236, 172, 96, 56);
   // Emitter, R7, Gegenkopplungskette
   w("197,130", "300,130"); w("300,130", "300,50");
@@ -1785,12 +1793,13 @@ function schemUpdate(m, p) {
   });
   INFO.MC[0] = "Tonabnehmer · " + p.Rs + " Ω · " + fmt(p.Vin * 1e3, 2) + " mV";
   INFO.RL[0] = "MM-Eingang · " + (p.RL / 1e3) + " kΩ";
+  INFO.Re[0] = "R16 – R18 · 3 × " + p.Re + " Ω";
   INFO.VS[0] = "−" + fmt(p.Vs, 1) + " V an der Klemme, " + fmt(m.dc.vneg, 2) + " V nach der Diode";
   drawScope(m, p);
 }
 
 // Regler -> Bauteile, die er veraendert
-const AFFECTS = { Rs: ["MC"], Vin: ["MC"], Lvl: ["MC"], RL: ["RL"], Vs: ["VS", "R5", "IC1", "IC2"], Rbb: ["Tr"], Beta: ["Tr"], Hum: ["VS", "R5", "C7"], Of: ["MC"] };
+const AFFECTS = { Rs: ["MC"], Vin: ["MC"], Lvl: ["MC"], RL: ["RL"], Vs: ["VS", "R5", "IC1", "IC2"], Rbb: ["Tr"], Beta: ["Tr"], Re: ["Re"], Hum: ["VS", "R5", "C7"], Of: ["MC"] };
 const pulseTimer = {};
 function pulse(refs) {
   refs.forEach(r => {
@@ -1815,7 +1824,7 @@ $("schem").addEventListener("click", ev => {
 $("schem").addEventListener("mousemove", ev => {
   const pe = ev.target.closest(".part"), pr = ev.target.closest(".probe"), tip = $("tip");
   if (!pe && !pr) { tip.style.display = "none"; return; }
-  if (pe) { const r = pe.dataset.ref, i = INFO[r]; tip.innerHTML = "<b>" + (r === "Tr" ? "Tr1 – Tr3" : r === "MC" || r === "RL" || r === "VS" ? i[0] : r + " · " + i[0]) + "</b><br>" + i[1]; }
+  if (pe) { const r = pe.dataset.ref, i = INFO[r]; tip.innerHTML = "<b>" + (r === "Tr" ? "Tr1 – Tr3" : r === "MC" || r === "RL" || r === "VS" || r === "Re" ? i[0] : r + " · " + i[0]) + "</b><br>" + i[1]; }
   else { const k = pr.dataset.node; tip.innerHTML = "<b>Messpunkt: " + NODES[k][2] + "</b><br>" + $("nv_" + k).textContent + "<br>Anklicken legt Kanal " + scope.sel + " des Oszilloskops hierher."; }
   tip.style.display = "block";
   tip.style.left = Math.min(ev.clientX + 16, window.innerWidth - 300) + "px"; tip.style.top = (ev.clientY + 16) + "px";
@@ -1829,14 +1838,14 @@ const CALC_FIELDS = [
   ["cR7", "R7 in Ω"], ["cRf", "Rf (Kette bis zur Brücke) in Ω"], ["cR4", "R4 in Ω"], ["cR1", "R1 in Ω"],
   ["cR2", "R2 in kΩ"], ["cR3", "R3 in kΩ"], ["cC2", "C2 in µF"], ["cC5", "C5 in µF"],
   ["cR14", "R14 in kΩ"], ["cR15", "R15 in Ω"], ["cR13", "R13 in MΩ"], ["cC6", "C6 in nF"],
-  ["cR5", "R5 in Ω"], ["cC7", "C7 in µF"], ["cIc", "Kollektorstrom gesamt in mA"], ["cRbb", "rbb' je Transistor in Ω"],
+  ["cR5", "R5 in Ω"], ["cC7", "C7 in µF"], ["cIc", "Kollektorstrom gesamt in mA"], ["cRbb", "rbb' je Transistor in Ω"], ["cRe", "R16 – R18 je Transistor in Ω"],
   ["cRs", "Tonabnehmer Rs in Ω"], ["cVin", "Tonabnehmer U in mV"], ["cRL", "Last RL in kΩ"], ["cVs", "Versorgung in V"],
 ];
 const sg = (x, d = 3) => x.toLocaleString("de-AT", { maximumSignificantDigits: d });
 function calcFill() {
   const p = inputs(), m = model(p);
   const v = { cR7: R7, cRf: m.Rf, cR4: R4, cR1: R1, cR2: R2 / 1e3, cR3: R3 / 1e3, cC2: C2 * 1e6, cC5: C5 * 1e6, cR14: R14 / 1e3, cR15: R15,
-              cR13: R13 / 1e6, cC6: C6 * 1e9, cR5: R5, cC7: 47, cIc: +(m.dc.ic * 1e3).toFixed(3), cRbb: p.Rbb, cRs: p.Rs,
+              cR13: R13 / 1e6, cC6: C6 * 1e9, cR5: R5, cC7: 47, cIc: +(m.dc.ic * 1e3).toFixed(3), cRbb: p.Rbb, cRe: p.Re, cRs: p.Rs,
               cVin: +(p.Vin * 1e3).toFixed(3), cRL: p.RL / 1e3, cVs: p.Vs };
   Object.keys(v).forEach(k => { $(k).value = v[k]; });
   calcRun();
@@ -1846,12 +1855,13 @@ function calcRun() {
   const r7 = g("cR7"), rf = g("cRf"), r4 = g("cR4"), r1 = g("cR1"), r2 = g("cR2") * 1e3, r3 = g("cR3") * 1e3, c2 = g("cC2") * 1e-6, c5 = g("cC5") * 1e-6,
         r14 = g("cR14") * 1e3, r15 = g("cR15"), r13 = g("cR13") * 1e6, c6 = g("cC6") * 1e-9, r5 = g("cR5"), c7 = g("cC7") * 1e-6,
         ic = g("cIc") * 1e-3, rbb = g("cRbb"), rs = g("cRs"), vin = g("cVin") * 1e-3, rl = g("cRL") * 1e3, vs = g("cVs");
-  const G = 1 + rf / r7, rp = par(r7, rf), gm = ic / VT, gmE = gm / (1 + gm * rp), a = r1 / (rs + r1), aO = rl / (r15 + rl);
+  const reIn = parseFloat(String($("cRe").value).replace(",", ".")), re3 = isFinite(reIn) && reIn >= 0 ? reIn / 3 : NaN;
+  const G = 1 + rf / r7, rp = par(r7, rf), gm = ic / VT, gmE = gm / (1 + gm * (rp + re3)), a = r1 / (rs + r1), aO = rl / (r15 + rl);
   const fIn = 1 / (2 * Math.PI * c2 * (par(r2, r3) + par(rs, r1))), fSv = G / (gmE * r4 * 2 * Math.PI * r13 * c6), fOut = 1 / (2 * Math.PI * c5 * par(r14, r15 + rl));
   const hpAll = f => [fIn, fSv, fOut].reduce((q, fc) => q * (f / fc) / Math.hypot(1, f / fc), 1);
   let lo = 0.01, hi = 1e4;
   for (let i = 0; i < 60; i++) { const mid = Math.sqrt(lo * hi); hpAll(mid) < Math.SQRT1_2 ? lo = mid : hi = mid; }
-  const rEq = rbb / 3 + 1 / (2 * gm) + rp, en = Math.sqrt(kT4 * rEq), enS = Math.sqrt(kT4 * par(rs, r1)), enT = Math.hypot(en, enS);
+  const rEq = rbb / 3 + 1 / (2 * gm) + rp + re3, en = Math.sqrt(kT4 * rEq), enS = Math.sqrt(kT4 * par(rs, r1)), enT = Math.hypot(en, enS);
   const un = enT * Math.sqrt(19980) * G * aO, ua = vin * a * G * aO, sn = 20 * Math.log10(ua / un);
   const swing = vs - VDIODE - 2, vmax = swing / Math.SQRT2 / (G * a);
   const fRc = 1 / (2 * Math.PI * r5 * c7), psr = G / (gmE * r4) / Math.hypot(1, 100 / fRc), tau = 1 / (2 * Math.PI * fSv);
@@ -1865,15 +1875,15 @@ function calcRun() {
      "Der Tonabnehmer ist als reiner Widerstand gerechnet. Die Induktivität von MC-Systemen liegt im Mikrohenry-Bereich und spielt im Hörbereich keine Rolle.",
      "Den Innenwiderstand aus dem Datenblatt des Tonabnehmers nehmen. Nicht mit dem Ohmmeter am System messen: Der Messstrom kann die feine Spule gefährden."],
     ["Arbeitspunkt und Steilheit", sg(gm * 1e3) + " mS · wirksam " + sg(gmE * 1e3) + " mS",
-     "Ic = U(R4) / R4\ngm = Ic / UT = " + sg(ic * 1e3) + " mA / 25,85 mV = " + sg(gm * 1e3) + " mS\ngm,eff = gm / (1 + gm · (R7 ‖ Rf)) = " + sg(gmE * 1e3) + " mS",
-     "UT = 25,85 mV gilt bei 27 °C. Die drei Transistoren teilen sich den Strom gleichmäßig; in der Praxis streut das um einige Prozent, für Verstärkung und Rauschen ist das unerheblich.",
+     "Ic = U(R4) / R4\ngm = Ic / UT = " + sg(ic * 1e3) + " mA / 25,85 mV = " + sg(gm * 1e3) + " mS\ngm,eff = gm / (1 + gm · (R7 ‖ Rf + Re/3)) = " + sg(gmE * 1e3) + " mS\nAbfall an R16 – R18: Ic/3 · Re = " + sg(ic / 3 * reIn * 1e3) + " mV",
+     "UT = 25,85 mV gilt bei 27 °C. Die drei Transistoren teilen sich den Strom gleichmäßig. In der Praxis streut das: Je 1 mV Unterschied in der Basis-Emitter-Spannung weicht der Strom ohne Emitterwiderstand um rund 4 % ab, mit 10 Ω um rund 2,7 %. Für Verstärkung und Rauschen ist die Aufteilung unerheblich.",
      "Gleichspannung über R4 mit dem Multimeter messen und durch R4 teilen. Die Spannung über R5 geteilt durch R5 ergibt den Strom beider Kanäle zusammen."],
     ["Untere Grenzfrequenz", sg(Math.sqrt(lo * hi)) + " Hz",
      "f(C2) = 1 / (2π · C2 · (R2‖R3 + Rs‖R1)) = " + sg(fIn) + " Hz\nf(Servo) = G / (gm,eff · R4 · 2π · R13 · C6) = " + sg(fSv) + " Hz\nf(C5) = 1 / (2π · C5 · (R14 ‖ (R15+RL))) = " + sg(fOut) + " Hz\nalle drei zusammen, −3 dB bei " + sg(Math.sqrt(lo * hi)) + " Hz",
      "Jeder Hochpass ist erster Ordnung gerechnet. Die Grenzfrequenz am Ausgang hängt direkt vom Eingangswiderstand der folgenden Stufe ab. Elkos haben ±20 % Toleranz; bei C2 verschiebt das nur einen Wert weit unter 1 Hz.",
      "Bei 1 kHz die Ausgangsspannung notieren, dann die Frequenz senken, bis sie auf 70,7 % gefallen ist. Mit dem Oszilloskop messen: Viele Multimeter zeigen unter 40 Hz zu wenig an."],
     ["Rauschen und Rauschabstand", sg(enT * 1e9) + " nV/√Hz · " + sg(sn) + " dB",
-     "en = √(4kT · (rbb'/3 + 1/(2·gm) + R7‖Rf)) = √(4kT · " + sg(rEq) + " Ω) = " + sg(en * 1e9) + " nV/√Hz\nTonabnehmer: √(4kT · (Rs‖R1)) = " + sg(enS * 1e9) + " nV/√Hz\nzusammen " + sg(enT * 1e9) + " nV/√Hz\nUn = en · √(19980 Hz) · G · RL/(R15+RL) = " + volts(un).join(" ") + "\nRauschabstand = 20 · log(Ua / Un) = " + sg(sn) + " dB bei Ua = " + volts(ua).join(" "),
+     "en = √(4kT · (rbb'/3 + 1/(2·gm) + R7‖Rf + Re/3)) = √(4kT · " + sg(rEq) + " Ω) = " + sg(en * 1e9) + " nV/√Hz\nTonabnehmer: √(4kT · (Rs‖R1)) = " + sg(enS * 1e9) + " nV/√Hz\nzusammen " + sg(enT * 1e9) + " nV/√Hz\nUn = en · √(19980 Hz) · G · RL/(R15+RL) = " + volts(un).join(" ") + "\nRauschabstand = 20 · log(Ua / Un) = " + sg(sn) + " dB bei Ua = " + volts(ua).join(" "),
      "300 K, weißes Rauschen ohne 1/f-Anteil, kein Brumm. rbb' = 40 Ω ist ein Schätzwert, der nicht im Datenblatt steht und streut. Basisstromrauschen und zweite Stufe tragen rund 1 % bei; der Simulator oben rechnet sie mit, dieser Rechner nicht.",
      "Eingang mit einem Widerstand in Höhe von Rs abschließen, Gerät in ein geschlossenes Metallgehäuse. Am Ausgang einen rauscharmen Messverstärker (etwa +40 dB) und einen Bandpass 20 Hz – 20 kHz nachschalten, dann Effektivwert messen (Echt-Effektivwert-Voltmeter oder Soundkarte). Das Eigenrauschen der Messkette getrennt messen und quadratisch abziehen."],
     ["Größte Eingangsspannung", volts(vmax).join(" ") + " · " + sg(20 * Math.log10(vmax / vin)) + " dB Reserve",

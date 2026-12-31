@@ -24,6 +24,11 @@ das Signal um den Faktor 10 bis 200 an, damit es in einen normalen MM-Phono-Eing
 
 - **Eingangsstufe:** drei parallel geschaltete PNP-Transistoren 2N4403 (Tr1–Tr3). Die Parallelschaltung senkt
   den wirksamen Basisbahnwiderstand und damit das Rauschen.
+- **Emitterwiderstände:** R16–R18 (rechts R116–R118), je 10 Ω zwischen Emitter und gemeinsamem Emitterknoten. Sie
+  gleichen die Stromaufteilung der drei Transistoren etwas aus (Abweichung je 1 mV Unterschied in der
+  Basis-Emitter-Spannung rund 2,8 % statt 3,9 %) und kosten etwa 0,5 dB Rauschabstand. Verstärkung und Arbeitspunkt
+  ändern sich praktisch nicht. Wer das Rauschen des Originals will, bestückt 1 Ω oder Drahtbrücken; der Simulator
+  zeigt die Wirkung für 0 bis 22 Ω.
 - **Verstärker:** IC1 (NE5532, je Kanal eine Hälfte) schließt die Gegenkopplung über R7 = 3,3 Ω und die
   Widerstandskette R8…R12.
 - **Verstärkung per Steckbrücke:** JP1…JP5 wählen ×10, ×20, ×50, ×100 oder ×200. Es wird immer genau eine
