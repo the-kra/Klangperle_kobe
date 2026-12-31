@@ -126,11 +126,14 @@ veröffentlichten Erratum korrigiert).
 
 ## Kaffee spendieren
 
-Hat dir das Projekt geholfen? Dann freue ich mich über einen Kaffee – der Betrag ist frei wählbar, bezahlt wird über Stripe:
+Hat dir das Projekt geholfen? Dann freue ich mich über einen Kaffee – der Betrag ist frei wählbar. Links mit Karte oder Apple Pay, rechts mit PayPal:
 
-<a href="https://donate.stripe.com/dRm4gzfTi3jCdOYdf9dQQ01"><img src="docs/kaffee_qr.png" alt="QR-Code: Kaffee spendieren" width="180"></a>
+<a href="https://donate.stripe.com/dRm4gzfTi3jCdOYdf9dQQ01"><img src="docs/kaffee_qr.png" alt="QR-Code: Kaffee spendieren mit Karte" width="180"></a>
+<a href="https://paypal.me/Theokranzlab"><img src="docs/paypal_qr.png" alt="QR-Code: Kaffee spendieren mit PayPal" width="180"></a>
 
-[https://donate.stripe.com/dRm4gzfTi3jCdOYdf9dQQ01](https://donate.stripe.com/dRm4gzfTi3jCdOYdf9dQQ01)
+Karte: [https://donate.stripe.com/dRm4gzfTi3jCdOYdf9dQQ01](https://donate.stripe.com/dRm4gzfTi3jCdOYdf9dQQ01)
+
+PayPal: [https://paypal.me/Theokranzlab](https://paypal.me/Theokranzlab)
 
 ---
 
