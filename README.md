@@ -137,6 +137,8 @@ Schaltbild und Platine sind nicht von Hand gezeichnet, sondern werden erzeugt:
 
 ## Simulator online
 
+Die Online-Seite zeigt außerdem beide Platinen als drehbares 3D-Modell, umschaltbar zwischen v1 und v2.
+
 Mit aktivierten GitHub Pages läuft der Simulator direkt im Browser: <https://the-kra.github.io/Klangperle_kobe/>
 
 ## Quelle
