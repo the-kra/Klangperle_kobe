@@ -1,0 +1,109 @@
+# Klangperle_kobe – Moving-Coil-Vorverstärker (Stereo)
+
+Rauscharmer Vorverstärker für Moving-Coil-Tonabnehmer (Plattenspieler) nach einer Schaltung von Doug Self,
+als zweikanalige Platine in KiCad. Ein MC-System liefert nur Bruchteile eines Millivolts; die Schaltung hebt
+das Signal um den Faktor 10 bis 200 an, damit es in einen normalen MM-Phono-Eingang passt.
+
+![3D-Ansicht der Platine](fertigung/3d/movcol_stereo_schraeg.png)
+
+## Herunterladen
+
+| Was | Datei |
+|---|---|
+| Alles in einem Paket | [movcol_stereo_komplett.zip](movcol_stereo_komplett.zip) |
+| Nur Gerber- und Bohrdaten (für den Leiterplattenfertiger) | [fertigung/movcol_stereo_gerber.zip](fertigung/movcol_stereo_gerber.zip) |
+| Schaltplan als PDF | [fertigung/schaltplan/movcol_stereo_schaltplan.pdf](fertigung/schaltplan/movcol_stereo_schaltplan.pdf) |
+| Stückliste | [fertigung/schaltplan/movcol_stereo_stueckliste.csv](fertigung/schaltplan/movcol_stereo_stueckliste.csv) |
+| 3D-Modell (STEP) | [fertigung/3d/movcol_stereo.step](fertigung/3d/movcol_stereo.step) |
+| Simulator (HTML, läuft im Browser) | [fertigung/simulator/movcol_simulator.html](fertigung/simulator/movcol_simulator.html) |
+| KiCad-Projekt | `movcol.kicad_pro`, `movcol.kicad_sch`, `movcol.kicad_pcb` |
+
+## Die Schaltung
+
+- **Eingangsstufe:** drei parallel geschaltete PNP-Transistoren 2N4403 (Tr1–Tr3). Die Parallelschaltung senkt
+  den wirksamen Basisbahnwiderstand und damit das Rauschen.
+- **Verstärker:** IC1 (NE5532, je Kanal eine Hälfte) schließt die Gegenkopplung über R7 = 3,3 Ω und die
+  Widerstandskette R8…R12.
+- **Verstärkung per Steckbrücke:** JP1…JP5 wählen ×10, ×20, ×50, ×100 oder ×200. Es wird immer genau eine
+  Brücke gesteckt.
+- **DC-Servo:** IC2 (TL072, je Kanal eine Hälfte) hält den Ausgang gleichspannungsfrei.
+- **Gemeinsam für beide Kanäle:** Siebung der negativen Schiene (R5, C7), Stützkondensator C8,
+  Abblockkondensatoren C9…C12 (100 nF je Schiene direkt an den ICs), Verpolschutz D1/D2 (1N5819).
+
+Der linke Kanal trägt die Bauteilnummern des Originals (R1, C1, Tr1 …), der rechte dieselben Nummern plus 100
+(R101, C101, Tr101 …). Beide Kanäle sind in der Netzliste identisch.
+
+## Anschlüsse
+
+| Klemme | Belegung |
+|---|---|
+| J1 (links oben) | Eingang links: Signal, Masse |
+| J101 (links unten) | Eingang rechts: Signal, Masse |
+| J2 (rechts oben) | Ausgang links: Masse, Signal |
+| J102 (rechts unten) | Ausgang rechts: Masse, Signal |
+| J3 (rechts Mitte) | Versorgung −15 V, Masse, +15 V |
+
+Alle Klemmen sind auf der Platine beschriftet.
+
+**Versorgung:** symmetrisch ±15 V, sauber geregelt, am besten aus einem linearen Netzteil. Nach den
+Schutzdioden liegen etwa ±14,7 V an der Schaltung. Der Strombedarf wurde nicht gemessen; grob geschätzt
+sind es 25–30 mA je Schiene.
+
+**Ausgang:** geht in einen normalen MM-Phono-Eingang (typisch 47 kΩ).
+
+## Die Platine
+
+- 130 × 80 mm, zweilagig, Masseflächen auf beiden Seiten, vier Befestigungslöcher M3
+- nur bedrahtete Bauteile, von Hand lötbar
+- IC1 und IC2 sitzen auf DIP-8-Sockeln und lassen sich tauschen. Für IC2 passen pingleiche FET-OPVs wie
+  OPA2134 oder LF412; ein bipolarer Typ passt dort wegen der 2,2 MΩ im Servo nicht.
+- Leiterbahnen 0,5 mm, Mindestabstand 0,2 mm, kleinste Bohrung 0,4 mm
+
+## Simulator
+
+`fertigung/simulator/movcol_simulator.html` ist eine einzelne HTML-Datei ohne Abhängigkeiten. Sie rechnet für
+einen Kanal Verstärkung, Frequenzgang, Arbeitspunkte, Rauschen und Aussteuerung in Abhängigkeit von
+Steckbrücke, Tonabnehmer, Last und Versorgung.
+
+Es ist ein vereinfachtes Rechenmodell, keine SPICE-Simulation: Verhalten oberhalb von 100 kHz, Verzerrungen,
+das Rauschen von IC1 und Bauteiltoleranzen sind nicht enthalten.
+
+## Stand und Grenzen
+
+- Schaltbild (ERC) und Platine (DRC einschließlich Abgleich mit dem Schaltbild) laufen in KiCad 10 ohne Fehler.
+- **Die Platine wurde noch nicht gefertigt, aufgebaut oder gemessen.**
+- Die Bauformen der Bauteile (Widerstände im Raster 10,16 mm, Folien- und Scheibenkondensatoren,
+  Schraubklemmen im Raster 5,08 mm) stehen in der Stückliste und sollten vor einer Bestellung geprüft werden.
+- Die Simulationsquellen V1–V3 im Schaltbild dienen nur der SPICE-Simulation und sind nicht auf der Platine.
+  Die dafür nötige Modelldatei `sim/oa.lib` ist nicht Teil dieses Repositorys.
+
+## Aufbau des Repositorys
+
+| Ordner | Inhalt |
+|---|---|
+| `original/` | einkanaliges Ausgangs-Schaltbild |
+| `tools/` | Skripte, die Schaltbild und Platine erzeugen |
+| `fertigung/` | Gerber, Bohrdaten, STEP, PDF, Stückliste, Simulator |
+| `docs/` | Simulator als Webseite |
+
+Schaltbild und Platine sind nicht von Hand gezeichnet, sondern werden erzeugt:
+
+1. `tools/gen_sch.py` baut aus `original/movcol.kicad_sch` das Stereo-Schaltbild.
+2. `tools/gen_pcb.py place` platziert die Bauteile nach der Tabelle im Skript und schreibt eine DSN-Datei.
+3. [freerouting](https://github.com/freerouting/freerouting) verlegt die Leiterbahnen.
+4. `tools/gen_pcb.py finish` übernimmt die Leiterbahnen und füllt die Masseflächen.
+
+`gen_pcb.py` braucht das Python aus dem KiCad-Paket (Modul `pcbnew`).
+
+## Simulator online
+
+Mit aktivierten GitHub Pages läuft der Simulator direkt im Browser: <https://the-kra.github.io/Klangperle_kobe/>
+
+## Quelle
+
+Die Schaltung folgt dem Moving-Coil-Vorverstärker von Douglas Self (Eingangsstufe Tr1–Tr3 nach dem
+veröffentlichten Erratum korrigiert).
+
+---
+
+<p align="right"><sub>ein Projekt von</sub><br><img src="docs/kranzlab.png" alt="kranzlab" width="220"></p>
