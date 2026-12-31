@@ -66,6 +66,60 @@
   .links a:hover { border-color: var(--accent); }
   .brand a { color: inherit; }
   .last { margin: -14px 0 20px; font-style: italic; color: var(--accent2); font-size: 13.5px; }
+  .wide { display: grid; grid-template-columns: 1.45fr 1fr; gap: 18px; margin-top: 18px; }
+  @media (max-width: 1000px) { .wide { grid-template-columns: 1fr; } }
+  #schem { width: 100%; height: auto; display: block; border-radius: 12px; background: rgba(0,0,0,.25); border: 1px solid var(--line); }
+  #schem .w { fill: none; stroke: #7f8da0; stroke-width: 1.6; }
+  #schem .p { fill: none; stroke: #e8edf4; stroke-width: 2; stroke-linejoin: round; }
+  #schem .pf { fill: #131a24; stroke: #e8edf4; stroke-width: 2; }
+  #schem text { font: 11px -apple-system, "Segoe UI", sans-serif; fill: #9aa7b8; }
+  #schem text.ref { fill: #e8edf4; font-weight: 600; }
+  #schem text.nv { fill: #cfd8e3; font-size: 10.5px; font-variant-numeric: tabular-nums; }
+  #schem text.badge { font-weight: 700; font-size: 11px; fill: #06202f; }
+  #schem .hit { fill: transparent; stroke: none; cursor: help; }
+  #schem .part.jp .hit { cursor: pointer; }
+  #schem .part:hover .p, #schem .part:hover .pf { stroke: #fff; }
+  #schem .part.on .p, #schem .part.on .pf { stroke: var(--accent); }
+  #schem .part.on text.ref { fill: var(--accent); }
+  #schem .part.pulse .p, #schem .part.pulse .pf { stroke: var(--accent2); stroke-width: 3; }
+  #schem .part.pulse text.ref { fill: var(--accent2); }
+  #schem .link { display: none; stroke: var(--accent); stroke-width: 5; stroke-linecap: round; }
+  #schem .part.on .link { display: inline; }
+  #schem .probe { fill: #131a24; stroke: #cfd8e3; stroke-width: 2; cursor: crosshair; }
+  #schem .probe:hover { fill: #fff; }
+  #schem .probe.c1 { fill: #4cc2ff; stroke: #4cc2ff; }
+  #schem .probe.c2 { fill: #ffb454; stroke: #ffb454; }
+  #schem .probe.c1.c2 { fill: #ffb454; stroke: #4cc2ff; stroke-width: 3; }
+  #tip { position: fixed; z-index: 10; pointer-events: none; display: none; max-width: 280px; padding: 9px 12px; border-radius: 10px;
+         background: rgba(13,17,23,.96); border: 1px solid var(--line); font-size: 12.5px; line-height: 1.45; box-shadow: 0 8px 30px rgba(0,0,0,.5); }
+  #tip b { color: var(--accent); }
+  #scope { height: 300px; }
+  .chsel { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; align-items: center; }
+  .chsel button { padding: 7px 12px; border-radius: 10px; border: 1px solid var(--line); background: rgba(255,255,255,.04); color: var(--text);
+                  font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .chsel button.c1.on { background: #4cc2ff; color: #06202f; border-color: #4cc2ff; }
+  .chsel button.c2.on { background: #ffb454; color: #2b1a02; border-color: #ffb454; }
+  .chsel span { color: var(--dim); font-size: 12.5px; }
+  .calcgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; margin-bottom: 14px; }
+  .fld { font-size: 12px; color: var(--dim); }
+  .fld input { width: 100%; margin-top: 3px; padding: 7px 9px; border-radius: 9px; border: 1px solid var(--line); background: rgba(0,0,0,.3);
+               color: var(--text); font: inherit; font-size: 14px; font-variant-numeric: tabular-nums; }
+  .fld input:focus { outline: none; border-color: var(--accent); }
+  .btn { padding: 8px 14px; border-radius: 10px; border: 1px solid var(--line); background: rgba(255,255,255,.06); color: var(--text);
+         font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; margin-bottom: 14px; }
+  .btn:hover { border-color: var(--accent); }
+  details.calc { border: 1px solid var(--line); border-radius: 12px; margin-top: 8px; background: rgba(0,0,0,.18); }
+  details.calc summary { cursor: pointer; padding: 11px 14px; display: flex; justify-content: space-between; gap: 14px; font-size: 14px; font-weight: 600; list-style: none; }
+  details.calc summary::-webkit-details-marker { display: none; }
+  details.calc summary::before { content: "▸"; color: var(--dim); margin-right: 8px; }
+  details.calc[open] summary::before { content: "▾"; }
+  details.calc summary span:first-child { flex: 1; }
+  details.calc summary b { color: var(--accent2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  details.calc .body { padding: 0 14px 14px; font-size: 13.5px; line-height: 1.55; }
+  details.calc .f { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 13px; background: rgba(255,255,255,.05);
+                    border-radius: 8px; padding: 8px 10px; margin: 4px 0 10px; white-space: pre-wrap; }
+  details.calc h3 { font-size: 11.5px; text-transform: uppercase; letter-spacing: 1px; color: var(--dim); margin: 10px 0 2px; font-weight: 600; }
+  details.calc p { margin: 0; color: #cfd8e3; }
 </style>
 </head>
 <body>
@@ -110,7 +164,7 @@
         <div class="tile"><div class="k">Ausgang bei 1 kHz</div><div class="v" id="tVout"></div><div class="u" id="tVoutU"></div></div>
         <div class="tile"><div class="k">Untere Grenzfrequenz (−3 dB)</div><div class="v" id="tFl"></div><div class="u">Hz</div></div>
         <div class="tile"><div class="k">Rauschabstand (20 Hz – 20 kHz)</div><div class="v" id="tSN"></div><div class="u">dB, unbewertet</div></div>
-        <div class="tile"><div class="k">Klirrfaktor Eingangsstufe (1 kHz)</div><div class="v" id="tThd"></div><div class="u" id="tThdU"></div></div>
+        <div class="tile"><div class="k">Klirr + Rauschen THD+N (1 kHz)</div><div class="v" id="tThd"></div><div class="u" id="tThdU"></div></div>
       </div>
       <div class="card">
         <h2>Frequenzgang</h2>
@@ -122,6 +176,32 @@
       </div>
     </div>
   </div>
+
+  <div class="wide">
+    <div class="card">
+      <h2>Schaltbild (ein Kanal)</h2>
+      <svg id="schem" viewBox="0 0 900 445" xmlns="http://www.w3.org/2000/svg"></svg>
+      <div class="legend">
+        <span><i style="background:var(--accent)"></i>aktive Gegenkopplung: gesteckte Brücke und die Widerstände, die die Verstärkung bestimmen</span>
+        <span><i style="background:var(--accent2)"></i>Bauteil, das der gerade bewegte Regler verändert</span>
+        <span>Brücke anklicken = Verstärkung wählen · Messpunkt anklicken = Tastkopf setzen · Maus über ein Bauteil = Bezeichnung</span>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Oszilloskop (2 Kanäle)</h2>
+      <div class="chsel">
+        <button class="c1 on" id="selCh1">Kanal 1</button>
+        <button class="c2" id="selCh2">Kanal 2</button>
+        <span id="chHint"></span>
+      </div>
+      <canvas id="scope" width="1600" height="900"></canvas>
+      <label><span>Frequenz des Messtons</span> <b id="vOf"></b></label>
+      <input type="range" id="Of" min="1" max="4.301" step="0.001" value="3">
+      <label class="check"><span><input type="checkbox" id="Odc"> Gleichanteil mit anzeigen (DC-Kopplung)</span> <b id="vOdc"></b></label>
+      <table id="scopeTab" style="margin-top:8px"></table>
+    </div>
+  </div>
+  <div id="tip"></div>
 
   <div class="two">
     <div class="card">
@@ -139,6 +219,8 @@
       <h2>Klirrfaktor</h2>
       <label><span>Aussteuerung gegenüber Nennpegel</span> <b id="vLvl"></b></label>
       <input type="range" id="Lvl" min="-20" max="40" step="1" value="0">
+      <label><span>Annahme: Eigenklirr von IC1 ohne Gegenkopplung bei Vollaussteuerung</span> <b id="vDol"></b></label>
+      <input type="range" id="Dol" min="0.1" max="10" step="0.1" value="1">
       <table id="thd" style="margin-top:10px"></table>
     </div>
     <div class="card">
@@ -193,17 +275,27 @@
     </div>
   </div>
 
+  <div class="card" style="margin-top:18px">
+    <h2>Nachrechnen und nachmessen</h2>
+    <p style="margin:0 0 12px;font-size:13.5px;color:var(--dim)">Hier lassen sich die Bauteilwerte frei eingeben. Jede Zeile zeigt die Formel, die eingesetzten Zahlen,
+      die Annahmen dahinter und wie man den Wert am aufgebauten Gerät misst. Der Simulator oben bleibt davon unberührt.</p>
+    <button class="btn" id="calcReset">Werte aus dem Simulator übernehmen</button>
+    <div class="calcgrid" id="calcIn"></div>
+    <div id="calcOut"></div>
+  </div>
+
   <p class="note">
     <b>Was das Modell rechnet:</b> Verstärkung aus dem Gegenkopplungsteiler (R7 = 3,3 Ω gegen die über die Steckbrücke gewählte Kette R8…R12),
     Belastung des Tonabnehmers durch R1, die drei Hochpässe (C2 am Eingang, DC-Servo IC2 mit R13/C6, Ausgang C5 mit R14 und der Last),
     die Gleichstrom-Arbeitspunkte der drei parallelen PNP-Transistoren, das thermische sowie Schrot-Rauschen der Eingangsstufe
     und den Klirrfaktor, den die gekrümmte Kennlinie der Transistoren nach Abzug der Gegenkopplung übrig lässt (dazu das Abschneiden an der Versorgung).
     Das FFT-Spektrum, die Rechteckantwort (IIR-Filter) und der bewertete Rauschabstand (A-Kurve, RIAA) werden aus denselben Größen gebildet.
+    Schaltbild und Oszilloskop zeigen die aus dem Modell gerechneten Knotenspannungen (Sinus, eingeschwungen), keine Schaltvorgänge.
     Der Brumm ist eine angenommene Welligkeit der −15-V-Schiene, kein Messwert; der Kammfilter (IIR, Kerben bei 50 Hz und Vielfachen) rechnet ihn wieder heraus;
     das Rauschen der nachfolgenden MM-Stufe ist dabei nicht enthalten.<br>
-    <b>Was es nicht rechnet:</b> Verhalten oberhalb von 100 kHz (Stabilität, Bandbreite der OPVs), die Verzerrungen des OPV IC1 und der Kondensatoren, Rauschen von IC1 und des Netzteils,
-    Bauteiltoleranzen. Der Servo-Hochpass, die Arbeitspunkte und der Klirrfaktor sind Näherungen. Im realen Aufbau bestimmt voraussichtlich IC1 den Klirrfaktor, nicht die Transistoren;
-    für einen NE5532 nennt die Literatur typisch unter 0,001 % – dieser Richtwert ist nicht berechnet. Es ersetzt keine SPICE-Simulation und keine Messung am Aufbau.
+    <b>Was es nicht rechnet:</b> Verhalten oberhalb von 100 kHz (Stabilität, Bandbreite der OPVs), die Verzerrungen der Kondensatoren, 1/f-Rauschen, Rauschen des Netzteils,
+    Bauteiltoleranzen. Der Servo-Hochpass, die Arbeitspunkte und der Klirrfaktor sind Näherungen. Der Eigenklirr von IC1 ist eine einstellbare Annahme, kein Datenblattwert.
+    Bei Nennpegel liegen alle Oberwellen weit unter dem Rauschen: Ein Messgerät zeigt dort praktisch nur das Rauschen an (THD+N). Es ersetzt keine SPICE-Simulation und keine Messung am Aufbau.
   </p>
   <div class="brand"><span><a href="https://github.com/the-kra/Klangperle_kobe">Klangperle_kobe</a> · by</span><img alt="kranzlab" src="data:image/png;base64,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"></div>
 </div>
@@ -217,6 +309,9 @@ const C1 = 470e-12, C2 = 220e-6, C5 = 1e-6, C6 = 100e-9;
 const R13 = 2.2e6, R14 = 10e3, R15 = 100;
 const VT = 0.02585, IS = 650.6e-18, kT4 = 4 * 1.380649e-23 * 300;
 const VDIODE = 0.3;                              // Verpolschutz 1N5819
+const QE = 1.602176634e-19;
+const EN_OA = 5e-9, IN_OA = 0.7e-12;             // NE5532: typische Datenblattwerte bei 1 kHz
+const AOL = f => Math.min(1e5, 1e7 / f);         // NE5532: 100 dB Gleichspannungsverstaerkung, 10 MHz Transitfrequenz
 const R6 = 2.2e6, C4 = 15e-12;                   // Gegenkopplung um IC1 (Transimpedanz der zweiten Stufe)
 
 let jp = 2;
@@ -226,6 +321,7 @@ const par = (a, b) => a * b / (a + b);
 function fmt(x, d = 2) { return x.toLocaleString("de-AT", { minimumFractionDigits: d, maximumFractionDigits: d }); }
 function volts(v) {
   const a = Math.abs(v);
+  if (a < 0.5e-9) return ["0", "V"];
   if (a >= 1) return [fmt(v, 2), "V"];
   if (a >= 1e-3) return [fmt(v * 1e3, 2), "mV"];
   if (a >= 1e-6) return [fmt(v * 1e6, 2), "µV"];
@@ -258,10 +354,11 @@ function model(p) {
   const G = 1 + Rf / R7;
   const dc = dcPoint(p);
   const gm = dc.ic / VT;
+  const gmEff = gm / (1 + gm * par(R7, Rf));        // wirksame Steilheit: R7 || Rf liegt im Emitterkreis
   const aSrc = R1 / (p.Rs + R1);
   const aOut = p.RL / (R15 + p.RL);
   const fIn = 1 / (2 * Math.PI * C2 * (par(R2, R3) + par(p.Rs, R1)));
-  const fServo = G / (gm * R4) / (2 * Math.PI * R13 * C6);
+  const fServo = G / (gmEff * R4) / (2 * Math.PI * R13 * C6);
   const fOut = 1 / (2 * Math.PI * C5 * par(R14, R15 + p.RL));
   const fHf = 1 / (2 * Math.PI * C1 * par(p.Rs, R1));
   const H = f => {
@@ -270,12 +367,16 @@ function model(p) {
   };
   // Rauschen, auf den Eingang bezogen (V^2/Hz)
   const rEq = p.Rbb / 3 + 1 / (2 * gm) + par(R7, Rf);
-  const enAmp = Math.sqrt(kT4 * rEq);
+  // dazu: Schrotrauschen des Basisstroms an den Widerstaenden im Eingangskreis
+  const enB = Math.sqrt(2 * QE * dc.ic / p.beta) * (par(p.Rs, R1) + p.Rbb / 3 + par(R7, Rf));
+  // und die zweite Stufe (IC1-Spannungs- und Stromrauschen, Waermerauschen von R4), geteilt durch die Verstaerkung der ersten
+  const en2 = Math.sqrt(EN_OA ** 2 + (IN_OA * R4) ** 2 + kT4 * R4) / (gmEff * R4);
+  const enAmp = Math.hypot(Math.sqrt(kT4 * rEq), enB, en2);
   const enSrc = Math.sqrt(kT4 * par(p.Rs, R1));
   const enTot = Math.hypot(enAmp, enSrc);
   const bw = 20000 - 20;
   const vnIn = enTot * Math.sqrt(bw);
-  return { Rf, G, dc, gm, aSrc, aOut, fIn, fServo, fOut, H, enAmp, enSrc, enTot, vnIn, rEq };
+  return { Rf, G, dc, gm, gmEff, aSrc, aOut, fIn, fServo, fOut, H, enAmp, enSrc, enTot, vnIn, rEq, enB, en2 };
 }
 
 // Klirrfaktor der Eingangsstufe: Die Transistoren liefern den Signalstrom i = Uaus / |Zf| in die zweite Stufe.
@@ -403,7 +504,7 @@ function drawFft(m, vPk, swing, hum, comb) {
   const re = new Float64Array(N), im = new Float64Array(N);
   for (let i = 0; i < N; i++) {
     const w = 2 * Math.PI * f1k * i / fs;
-    let y = vPk * (Math.sin(w) + t.k2 * Math.cos(2 * w) + t.k3 * Math.sin(3 * w));
+    let y = vPk * (Math.sin(w) + (t.k2 + (m.kOa || 0)) * Math.cos(2 * w) + t.k3 * Math.sin(3 * w));
     y = Math.max(-swing, Math.min(swing, y));
     let h = 0;
     hum.forEach(([f, v]) => { h += v * Math.SQRT2 * Math.sin(2 * Math.PI * f * i / fs + 1); });
@@ -555,6 +656,7 @@ function update() {
     row("Hochpass DC-Servo (Näherung)", fmt(m.fServo, 3) + " Hz") +
     row("Hochpass Ausgang (C5, R14, Last)", fmt(m.fOut, 1) + " Hz") +
     row("Eingangsrauschen Verstärker", fmt(m.enAmp * 1e9, 2) + " nV/√Hz") +
+    row("&nbsp;&nbsp;&nbsp;davon Basisstrom · zweite Stufe (IC1, R4)", fmt(m.enB * 1e9, 3) + " · " + fmt(m.en2 * 1e9, 3) + " nV/√Hz") +
     row("Rauschen Tonabnehmer ‖ R1", fmt(m.enSrc * 1e9, 2) + " nV/√Hz") +
     row("Rauschspannung am Ausgang (20 Hz – 20 kHz)", volts(m.vnIn * m.G * m.aOut).join(" ")) +
     row("Aussteuerung", clip ? '<span class="warn">übersteuert</span>'
@@ -567,9 +669,18 @@ function update() {
   $("vLvl").textContent = (p.lvl > 0 ? "+" : "") + p.lvl + " dB";
   const t1 = thdStage(m, 1000, vPk), t20 = thdStage(m, 20000, vPk);
   const kc = thdClip(vPk, swing);
-  const tot = Math.hypot(t1.thd, kc);
-  $("tThd").textContent = pct(thdStage(m, 1000, vout * Math.SQRT2 / m.aOut).thd);
-  $("tThdU").textContent = "bei Nennpegel, ohne IC1";
+  // IC1: angenommener Eigenklirr, proportional zur Aussteuerung, geteilt durch die Schleifenverstaerkung um den OPV
+  const d0 = +$("Dol").value / 100;
+  $("vDol").textContent = fmt(d0 * 100, 1) + " %";
+  const tOa = f => AOL(f) * (R4 / (R4 + Math.hypot(zf(f).re, zf(f).im)) + m.gmEff * R4 / m.G);
+  const kOa = (f, v) => d0 * Math.min(1, v / swing) / (1 + tOa(2 * f));
+  m.kOa = kOa(1000, vPk);
+  const tot = Math.hypot(t1.thd, m.kOa, kc);
+  const nOut = m.vnIn * m.G * m.aOut;
+  const thdn = Math.hypot(tot, nOut / (vout * lvlFac));
+  const vNom = vout * Math.SQRT2 / m.aOut;
+  $("tThd").textContent = pct(Math.hypot(thdStage(m, 1000, vNom).thd, kOa(1000, vNom), nOut / vout));
+  $("tThdU").textContent = "bei Nennpegel, praktisch nur Rauschen";
   $("thd").innerHTML =
     row("Ausgangsspannung bei dieser Aussteuerung", volts(vout * lvlFac).join(" ") + " effektiv") +
     row("Rückführungsfaktor bei 1 kHz", fmt(20 * Math.log10(t1.loop), 1) + " dB") +
@@ -578,7 +689,10 @@ function update() {
     row("Klirrfaktor Eingangsstufe bei 1 kHz", pct(t1.thd)) +
     row("Klirrfaktor Eingangsstufe bei 20 kHz", pct(t20.thd)) +
     row("Abschneiden an der Versorgung", kc ? '<span class="warn">' + pct(kc) + "</span>" : '<span class="ok">keines</span>') +
-    row("<b>Klirrfaktor gesamt bei 1 kHz</b> (ohne IC1)", "<b>" + pct(tot) + "</b>");
+    row("Anteil IC1 bei 1 kHz (aus der Annahme oben)", pct(m.kOa)) +
+    row("Schleifenverstärkung um IC1 bei 2 kHz", fmt(20 * Math.log10(tOa(2000)), 1) + " dB") +
+    row("<b>Klirrfaktor gesamt bei 1 kHz</b>", "<b>" + pct(tot) + "</b>") +
+    row("<b>THD+N</b> (Klirr und Rauschen 20 Hz – 20 kHz)", "<b>" + pct(thdn) + "</b>");
   drawThd(m, vPk);
 
   // Rechteckantwort
@@ -622,6 +736,317 @@ function update() {
     row("Fremdspannungsabstand mit Brumm", fmt(20 * Math.log10(vout / Math.hypot(humRms(false), bandNoise(m.enTot, () => 1) * m.G * m.aOut)), 1) + " dB") +
     row("Fremdspannungsabstand mit Kammfilter", fmt(20 * Math.log10(vout / Math.hypot(humRms(true), bandNoise(m.enTot, combGain) * m.G * m.aOut)), 1) + " dB");
 }
+
+// =============================================================================
+// Schaltbild
+// =============================================================================
+const TAPX = [380, 450, 520, 590, 660];
+const INFO = {
+  MC:  ["Tonabnehmer", "Moving-Coil-System: Signalquelle mit Innenwiderstand"],
+  R1:  ["100 Ω", "Abschlusswiderstand für den Tonabnehmer"],
+  C1:  ["470 pF", "HF-Filter am Eingang"],
+  C2:  ["220 µF", "Koppelkondensator zur Basis (Elko, Plus zum Eingang)"],
+  R2:  ["10 kΩ", "Basisspannungsteiler gegen Masse"],
+  R3:  ["56 kΩ", "Basisspannungsteiler vom Kollektor"],
+  C3:  ["100 pF", "HF-Kompensation zwischen Emitter und Basis"],
+  Tr:  ["3 × 2N4403", "Tr1 – Tr3 parallel: rauscharme PNP-Eingangsstufe"],
+  R7:  ["3,3 Ω", "Fußpunkt der Gegenkopplung: bestimmt mit der Kette die Verstärkung"],
+  R4:  ["2,2 kΩ", "Kollektorwiderstand zur gesiebten negativen Schiene"],
+  R5:  ["330 Ω", "Siebwiderstand der negativen Schiene (für beide Kanäle)"],
+  C7:  ["47 µF", "Siebkondensator der negativen Schiene (Plus an Masse)"],
+  R8:  ["30 Ω", "Gegenkopplungskette"], R9: ["33 Ω", "Gegenkopplungskette"], R10: ["100 Ω", "Gegenkopplungskette"],
+  R11: ["150 Ω", "Gegenkopplungskette"], R12: ["360 Ω", "Gegenkopplungskette"],
+  JP1: ["×10", "Steckbrücke: Verstärkung 10"], JP2: ["×20", "Steckbrücke: Verstärkung 20"], JP3: ["×50", "Steckbrücke: Verstärkung 50"],
+  JP4: ["×100", "Steckbrücke: Verstärkung 100"], JP5: ["×200", "Steckbrücke: Verstärkung 200"],
+  IC1: ["NE5532 (½)", "Verstärker: schließt die Gegenkopplung, liefert den Ausgang"],
+  R6:  ["2,2 MΩ", "Gleichstrom-Gegenkopplung um IC1"],
+  C4:  ["15 pF", "Frequenzgangkompensation um IC1"],
+  IC2: ["TL072 (½)", "DC-Servo: Integrator, hält den Ausgang gleichspannungsfrei"],
+  R13: ["2,2 MΩ", "Integrationswiderstand des Servos"],
+  C6:  ["100 nF", "Integrationskondensator des Servos"],
+  C5:  ["1 µF", "Koppelkondensator am Ausgang"],
+  R14: ["10 kΩ", "Ableitwiderstand nach C5"],
+  R15: ["100 Ω", "Serienwiderstand: Ausgangsimpedanz, Schutz bei kapazitiver Last"],
+  RL:  ["MM-Eingang", "Eingangswiderstand der nachfolgenden MM-Phonostufe"],
+  VS:  ["Versorgung", "−15 V von der Klemme J3 über die Schutzdiode D2"],
+};
+const NODES = {
+  IN:   [112, 200, "Eingang (nach R1)", 0, -9, "middle"],
+  B:    [165, 200, "Basis", 0, -9, "middle"],
+  E:    [285, 130, "Emitter", -6, -9, "end"],
+  COLL: [340, 280, "Kollektor", 0, -9, "middle"],
+  VNEG: [270, 350, "gesiebte −Schiene", 10, 4, "start"],
+  SERVO:[460, 355, "Servo-Ausgang", -8, 4, "end"],
+  OUT1: [640, 295, "Verstärkerausgang", 0, 16, "middle"],
+  OUT:  [832, 295, "Ausgang", 0, -9, "middle"],
+};
+
+function buildSchematic() {
+  const o = [];
+  const w = (...q) => o.push('<polyline class="w" points="' + q.join(" ") + '"/>');
+  const gnd = (x, y) => o.push('<path class="w" d="M' + (x - 8) + " " + y + "H" + (x + 8) + "M" + (x - 5) + " " + (y + 4) + "H" + (x + 5) + "M" + (x - 2) + " " + (y + 8) + "H" + (x + 2) + '"/>');
+  const part = (ref, body, bx, by, bw, bh, cls) =>
+    o.push('<g class="part ' + (cls || "") + '" data-ref="' + ref + '">' + body + '<rect class="hit" x="' + bx + '" y="' + by + '" width="' + bw + '" height="' + bh + '"/></g>');
+  const t = (x, y, txt, cls, anchor) => '<text x="' + x + '" y="' + y + '" class="' + (cls || "") + '" text-anchor="' + (anchor || "start") + '">' + txt + "</text>";
+  const resH = (ref, x1, y, x2, show) => { const c = (x1 + x2) / 2; w(x1 + "," + y, (c - 17) + "," + y); w((c + 17) + "," + y, x2 + "," + y);
+    part(ref, '<rect class="pf" x="' + (c - 17) + '" y="' + (y - 6) + '" width="34" height="12"/>' + t(c, y - 11, show || ref, "ref", "middle"), c - 22, y - 24, 44, 34); };
+  const resV = (ref, x, y1, y2, side, show) => { const c = (y1 + y2) / 2; w(x + "," + y1, x + "," + (c - 17)); w(x + "," + (c + 17), x + "," + y2);
+    part(ref, '<rect class="pf" x="' + (x - 6) + '" y="' + (c - 17) + '" width="12" height="34"/>' + t(x + side * 11, c + 4, show || ref, "ref", side > 0 ? "start" : "end"), x - 30, c - 20, 60, 40); };
+  const capH = (ref, x1, y, x2) => { const c = (x1 + x2) / 2; w(x1 + "," + y, (c - 4) + "," + y); w((c + 4) + "," + y, x2 + "," + y);
+    part(ref, '<path class="p" d="M' + (c - 4) + " " + (y - 10) + "V" + (y + 10) + "M" + (c + 4) + " " + (y - 10) + "V" + (y + 10) + '"/>' + t(c, y - 14, ref, "ref", "middle"), c - 16, y - 26, 32, 38); };
+  const capV = (ref, x, y1, y2, side) => { const c = (y1 + y2) / 2; w(x + "," + y1, x + "," + (c - 4)); w(x + "," + (c + 4), x + "," + y2);
+    part(ref, '<path class="p" d="M' + (x - 10) + " " + (c - 4) + "H" + (x + 10) + "M" + (x - 10) + " " + (c + 4) + "H" + (x + 10) + '"/>' + t(x + side * 14, c + 4, ref, "ref", side > 0 ? "start" : "end"), x - 32, c - 14, 64, 28); };
+
+  // Tonabnehmer und Eingang
+  w("35,200", "125,200"); w("35,200", "35,216"); w("35,246", "35,262"); gnd(35, 262);
+  part("MC", '<circle class="pf" cx="35" cy="231" r="15"/><path class="p" d="M26 231 q4.5 -9 9 0 q4.5 9 9 0"/>' + t(35, 190, "MC", "ref", "middle"), 14, 178, 42, 70);
+  o.push('<rect x="2" y="150" width="66" height="18" rx="6" fill="#4cc2ff"/>' + t(35, 163, "EINGANG", "badge", "middle"));
+  resV("R1", 65, 200, 262, 1); gnd(65, 262);
+  capV("C1", 95, 200, 262, 1); gnd(95, 262);
+  capH("C2", 125, 200, 160);
+  w("160,200", "232,200");
+  resV("R2", 180, 200, 262, -1); gnd(180, 262);
+  capV("C3", 197, 130, 200, -1);
+  resV("R3", 214, 200, 280, 1); w("214,280", "270,280");
+  // Transistoren
+  w("270,130", "270,176"); w("270,224", "270,280");
+  part("Tr", '<path class="p" d="M232 200H250M250 184V216M250 193L270 176M250 207L270 224"/><path class="p" d="M262 183l-9 2 5 6z"/>' + t(278, 196, "Tr1–3", "ref") + t(278, 209, "3 × parallel"), 236, 172, 96, 56);
+  // Emitter, R7, Gegenkopplungskette
+  w("197,130", "300,130"); w("300,130", "300,50");
+  resV("R7", 300, 130, 190, 1); gnd(300, 190);
+  const xs = [300].concat(TAPX);
+  ["R8", "R9", "R10", "R11", "R12"].forEach((r, i) => resH(r, xs[i], 50, xs[i + 1]));
+  TAPX.forEach((x, i) => {
+    w(x + ",50", x + ",62"); w(x + ",88", x + ",100");
+    part("JP" + (i + 1), '<line class="link" x1="' + x + '" y1="62" x2="' + x + '" y2="88"/><circle class="pf" cx="' + x + '" cy="62" r="4"/><circle class="pf" cx="' + x + '" cy="88" r="4"/>' +
+      t(x + 9, 72, "JP" + (i + 1), "ref") + t(x + 9, 84, LABELS[i]), x - 10, 56, 52, 38, "jp");
+  });
+  w("380,100", "700,100"); w("700,100", "700,295");
+  // Kollektor, R4, Siebung
+  resV("R4", 270, 280, 350, 1);
+  w("270,350", "225,350"); capV("C7", 225, 350, 405, -1); gnd(225, 405);
+  resV("R5", 270, 350, 412, 1);
+  part("VS", t(270, 430, "−15 V", "ref", "middle"), 245, 416, 50, 20);
+  // IC1 mit R6 / C4
+  w("270,280", "480,280"); w("440,280", "440,200"); w("600,200", "600,295");
+  resH("R6", 440, 232, 600); capH("C4", 440, 200, 600);
+  part("IC1", '<path class="pf" d="M480 262V328L550 295Z"/>' + t(486, 284, "−") + t(486, 314, "+") + t(520, 345, "IC1", "ref", "middle"), 478, 262, 74, 90);
+  w("550,295", "700,295");
+  // Ausgang
+  capH("C5", 700, 295, 750);
+  resV("R14", 750, 295, 358, -1); gnd(750, 358);
+  resH("R15", 750, 295, 820); w("820,295", "860,295");
+  resV("RL", 860, 295, 358, -1, "MM"); gnd(860, 358);
+  o.push('<rect x="800" y="246" width="66" height="18" rx="6" fill="#ffb454"/>' + t(833, 259, "AUSGANG", "badge", "middle"));
+  // DC-Servo
+  resV("R13", 700, 295, 385, 1); w("700,385", "630,385");
+  part("IC2", '<path class="pf" d="M630 367V433L560 400Z"/>' + t(616, 389, "−") + t(616, 419, "+") + t(590, 441, "IC2", "ref", "middle"), 558, 367, 74, 76);
+  w("630,415", "650,415", "650,425"); gnd(650, 425);
+  w("560,400", "460,400", "460,310", "480,310");
+  w("660,385", "660,345"); capH("C6", 530, 345, 660); w("530,345", "530,400");
+  // Messpunkte
+  Object.keys(NODES).forEach(k => {
+    const [x, y, , dx, dy, an] = NODES[k];
+    o.push('<circle class="probe" data-node="' + k + '" cx="' + x + '" cy="' + y + '" r="5.5"/>' + t(x + dx, y + dy, "", "nv", an).replace("<text", '<text id="nv_' + k + '"'));
+  });
+  $("schem").innerHTML = o.join("");
+}
+
+// komplexe Rechnung fuer die Knotenspannungen
+const cmul = (a, b) => ({ re: a.re * b.re - a.im * b.im, im: a.re * b.im + a.im * b.re });
+const chp = (f, fc) => { const x = f / fc; return { re: x * x / (1 + x * x), im: x / (1 + x * x) }; };
+function nodeSignals(m, f) {
+  const d = m.dc, real = v => ({ re: v, im: 0 });
+  const vin = real(m.aSrc), b = cmul(vin, chp(f, m.fIn));
+  const out1 = cmul(cmul(b, real(m.G)), chp(f, m.fServo));
+  const x = 2 * Math.PI * f * R13 * C6;
+  return {
+    IN:    { h: vin, dc: 0 },
+    B:     { h: b, dc: d.vb },
+    E:     { h: cmul(out1, real(1 / m.G)), dc: -d.ic * par(R7, m.Rf) },
+    COLL:  { h: cmul(out1, { re: 0, im: -f / 1e7 }), dc: d.vc },
+    VNEG:  { h: real(0), dc: d.vfilt },
+    SERVO: { h: cmul(out1, { re: 0, im: 1 / x }), dc: d.vc },
+    OUT1:  { h: out1, dc: 0, clip: true },
+    OUT:   { h: cmul(cmul(out1, chp(f, m.fOut)), real(m.aOut)), dc: 0, clip: true },
+  };
+}
+
+// ---- Oszilloskop -----------------------------------------------------------
+const scope = { ch: { 1: "IN", 2: "OUT" }, sel: 1 };
+const COL = { 1: "#4cc2ff", 2: "#ffb454" };
+function nice(v) { const e = Math.pow(10, Math.floor(Math.log10(v))), n = v / e; return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10) * e; }
+function drawScope(m, p) {
+  const f = Math.pow(10, +$("Of").value), dcOn = $("Odc").checked;
+  $("vOf").textContent = f >= 1000 ? fmt(f / 1000, 2) + " kHz" : fmt(f, f < 100 ? 1 : 0) + " Hz";
+  $("vOdc").textContent = dcOn ? "ein" : "aus";
+  const sig = nodeSignals(m, f), swing = m.dc.vpos - 2;
+  const vPkSrc = p.Vin * Math.SQRT2 * Math.pow(10, p.lvl / 20);
+  const c = $("scope"), g = c.getContext("2d"), W = c.width, Ht = c.height, DX = W / 10, DY = Ht / 8;
+  g.clearRect(0, 0, W, Ht);
+  for (let i = 0; i <= 10; i++) { g.strokeStyle = i === 5 ? "rgba(255,255,255,.28)" : "rgba(255,255,255,.1)"; g.lineWidth = 1; g.beginPath(); g.moveTo(i * DX, 0); g.lineTo(i * DX, Ht); g.stroke(); }
+  for (let i = 0; i <= 8; i++) { g.strokeStyle = "rgba(255,255,255,.1)"; g.beginPath(); g.moveTo(0, i * DY); g.lineTo(W, i * DY); g.stroke(); }
+  const tdiv = nice(2.5 / f / 10), span = tdiv * 10, rows = [];
+  [1, 2].forEach(n => {
+    const node = scope.ch[n], s = sig[node], amp = Math.hypot(s.h.re, s.h.im) * vPkSrc, ph = Math.atan2(s.h.im, s.h.re);
+    const lim = s.clip ? swing * (node === "OUT" ? Math.hypot(chp(f, m.fOut).re, chp(f, m.fOut).im) * m.aOut : 1) : Infinity;
+    const wave = tt => Math.max(-lim, Math.min(lim, amp * Math.sin(2 * Math.PI * f * tt + ph))) + (dcOn ? s.dc : 0);
+    const peak = Math.min(amp, lim) + (dcOn ? Math.abs(s.dc) : 0);
+    const vdiv = nice(Math.max(peak, 1e-9) / 1.5), zero = (n === 1 ? 2 : 6) * DY;
+    g.strokeStyle = COL[n]; g.globalAlpha = .45; g.setLineDash([6, 8]); g.lineWidth = 2;
+    g.beginPath(); g.moveTo(0, zero); g.lineTo(W, zero); g.stroke(); g.setLineDash([]); g.globalAlpha = 1;
+    g.lineWidth = 4; g.lineJoin = "round"; g.beginPath();
+    for (let i = 0; i <= 800; i++) { const y = zero - wave(i / 800 * span) / vdiv * DY; i ? g.lineTo(i / 800 * W, y) : g.moveTo(0, y); }
+    g.stroke();
+    g.fillStyle = COL[n]; g.font = "bold 26px -apple-system, Segoe UI, sans-serif"; g.textAlign = "left";
+    g.fillText("K" + n + "  " + volts(vdiv).join(" ") + "/Div", 14, zero - DY * 1.62);
+    const eff = Math.min(amp, lim) / Math.SQRT2;
+    rows.push(row('<span style="color:' + COL[n] + '">●</span> Kanal ' + n + ": " + NODES[node][2],
+      volts(eff).join(" ") + " eff · " + volts(2 * Math.min(amp, lim)).join(" ") + " ss" + (amp > lim ? ' · <span class="warn">begrenzt</span>' : "")) +
+      row("&nbsp;&nbsp;&nbsp;Gleichanteil · Phase gegen Tonabnehmer", volts(s.dc).join(" ") + " · " + fmt(ph * 180 / Math.PI, 0) + "°"));
+  });
+  g.fillStyle = "#9aa7b8"; g.font = "24px -apple-system, Segoe UI, sans-serif"; g.textAlign = "right";
+  g.fillText((tdiv >= 1e-3 ? fmt(tdiv * 1e3, tdiv >= 1e-2 ? 0 : 1) + " ms" : fmt(tdiv * 1e6, 0) + " µs") + "/Div", W - 14, Ht - 14);
+  $("scopeTab").innerHTML = rows.join("");
+  $("chHint").textContent = "Messpunkt im Schaltbild anklicken → Kanal " + scope.sel;
+  document.querySelectorAll("#schem .probe").forEach(e => {
+    e.classList.toggle("c1", scope.ch[1] === e.dataset.node); e.classList.toggle("c2", scope.ch[2] === e.dataset.node);
+  });
+}
+
+function schemUpdate(m, p) {
+  // aktive Gegenkopplung
+  document.querySelectorAll("#schem .part").forEach(e => {
+    const r = e.dataset.ref, k = /^R(\d+)$/.exec(r);
+    e.classList.toggle("on", r === "JP" + (jp + 1) || r === "R7" || (k && +k[1] >= 8 && +k[1] <= 8 + jp));
+  });
+  // Spannungen an den Messpunkten: Signal bei 1 kHz und Nennpegel, dazu der Gleichanteil
+  const sig = nodeSignals(m, 1000);
+  Object.keys(NODES).forEach(k => {
+    const s = sig[k], ac = Math.hypot(s.h.re, s.h.im) * p.Vin, parts = [];
+    if (Math.abs(s.dc) > 5e-3) parts.push(volts(s.dc).join(" ") + " =");
+    if (ac > 1e-9 && k !== "COLL" && k !== "SERVO") parts.push(volts(ac).join(" ") + " ~");
+    $("nv_" + k).textContent = parts.join("  ") || "0 V";
+  });
+  INFO.MC[0] = "Tonabnehmer · " + p.Rs + " Ω · " + fmt(p.Vin * 1e3, 2) + " mV";
+  INFO.RL[0] = "MM-Eingang · " + (p.RL / 1e3) + " kΩ";
+  INFO.VS[0] = "−" + fmt(p.Vs, 1) + " V an der Klemme, " + fmt(m.dc.vneg, 2) + " V nach der Diode";
+  drawScope(m, p);
+}
+
+// Regler -> Bauteile, die er veraendert
+const AFFECTS = { Rs: ["MC"], Vin: ["MC"], Lvl: ["MC"], RL: ["RL"], Vs: ["VS", "R5", "IC1", "IC2"], Rbb: ["Tr"], Beta: ["Tr"], Hum: ["VS", "R5", "C7"], Of: ["MC"] };
+const pulseTimer = {};
+function pulse(refs) {
+  refs.forEach(r => {
+    const e = document.querySelector('#schem .part[data-ref="' + r + '"]');
+    if (!e) return;
+    e.classList.add("pulse"); clearTimeout(pulseTimer[r]);
+    pulseTimer[r] = setTimeout(() => e.classList.remove("pulse"), 1600);
+  });
+}
+
+buildSchematic();
+const updateBase = update;
+update = function () { updateBase(); const p = inputs(); schemUpdate(model(p), p); };
+Object.keys(AFFECTS).forEach(id => $(id).addEventListener("input", () => pulse(AFFECTS[id])));
+$("Odc").addEventListener("change", update);
+[1, 2].forEach(n => $("selCh" + n).onclick = () => { scope.sel = n; $("selCh1").classList.toggle("on", n === 1); $("selCh2").classList.toggle("on", n === 2); update(); });
+$("schem").addEventListener("click", ev => {
+  const pr = ev.target.closest(".probe"), jpEl = ev.target.closest(".part.jp");
+  if (pr) { scope.ch[scope.sel] = pr.dataset.node; update(); }
+  else if (jpEl) { document.querySelectorAll("#jumpers button")[+jpEl.dataset.ref.slice(2) - 1].click(); }
+});
+$("schem").addEventListener("mousemove", ev => {
+  const pe = ev.target.closest(".part"), pr = ev.target.closest(".probe"), tip = $("tip");
+  if (!pe && !pr) { tip.style.display = "none"; return; }
+  if (pe) { const r = pe.dataset.ref, i = INFO[r]; tip.innerHTML = "<b>" + (r === "Tr" ? "Tr1 – Tr3" : r === "MC" || r === "RL" || r === "VS" ? i[0] : r + " · " + i[0]) + "</b><br>" + i[1]; }
+  else { const k = pr.dataset.node; tip.innerHTML = "<b>Messpunkt: " + NODES[k][2] + "</b><br>" + $("nv_" + k).textContent + "<br>Anklicken legt Kanal " + scope.sel + " des Oszilloskops hierher."; }
+  tip.style.display = "block";
+  tip.style.left = Math.min(ev.clientX + 16, window.innerWidth - 300) + "px"; tip.style.top = (ev.clientY + 16) + "px";
+});
+$("schem").addEventListener("mouseleave", () => { $("tip").style.display = "none"; });
+
+// =============================================================================
+// Rechner: Formeln, Annahmen, Messanleitung
+// =============================================================================
+const CALC_FIELDS = [
+  ["cR7", "R7 in Ω"], ["cRf", "Rf (Kette bis zur Brücke) in Ω"], ["cR4", "R4 in Ω"], ["cR1", "R1 in Ω"],
+  ["cR2", "R2 in kΩ"], ["cR3", "R3 in kΩ"], ["cC2", "C2 in µF"], ["cC5", "C5 in µF"],
+  ["cR14", "R14 in kΩ"], ["cR15", "R15 in Ω"], ["cR13", "R13 in MΩ"], ["cC6", "C6 in nF"],
+  ["cR5", "R5 in Ω"], ["cC7", "C7 in µF"], ["cIc", "Kollektorstrom gesamt in mA"], ["cRbb", "rbb' je Transistor in Ω"],
+  ["cRs", "Tonabnehmer Rs in Ω"], ["cVin", "Tonabnehmer U in mV"], ["cRL", "Last RL in kΩ"], ["cVs", "Versorgung in V"],
+];
+const sg = (x, d = 3) => x.toLocaleString("de-AT", { maximumSignificantDigits: d });
+function calcFill() {
+  const p = inputs(), m = model(p);
+  const v = { cR7: R7, cRf: m.Rf, cR4: R4, cR1: R1, cR2: R2 / 1e3, cR3: R3 / 1e3, cC2: C2 * 1e6, cC5: C5 * 1e6, cR14: R14 / 1e3, cR15: R15,
+              cR13: R13 / 1e6, cC6: C6 * 1e9, cR5: R5, cC7: 47, cIc: +(m.dc.ic * 1e3).toFixed(3), cRbb: p.Rbb, cRs: p.Rs,
+              cVin: +(p.Vin * 1e3).toFixed(3), cRL: p.RL / 1e3, cVs: p.Vs };
+  Object.keys(v).forEach(k => { $(k).value = v[k]; });
+  calcRun();
+}
+function calcRun() {
+  const g = id => { const x = parseFloat(String($(id).value).replace(",", ".")); return isFinite(x) && x > 0 ? x : NaN; };
+  const r7 = g("cR7"), rf = g("cRf"), r4 = g("cR4"), r1 = g("cR1"), r2 = g("cR2") * 1e3, r3 = g("cR3") * 1e3, c2 = g("cC2") * 1e-6, c5 = g("cC5") * 1e-6,
+        r14 = g("cR14") * 1e3, r15 = g("cR15"), r13 = g("cR13") * 1e6, c6 = g("cC6") * 1e-9, r5 = g("cR5"), c7 = g("cC7") * 1e-6,
+        ic = g("cIc") * 1e-3, rbb = g("cRbb"), rs = g("cRs"), vin = g("cVin") * 1e-3, rl = g("cRL") * 1e3, vs = g("cVs");
+  const G = 1 + rf / r7, rp = par(r7, rf), gm = ic / VT, gmE = gm / (1 + gm * rp), a = r1 / (rs + r1), aO = rl / (r15 + rl);
+  const fIn = 1 / (2 * Math.PI * c2 * (par(r2, r3) + par(rs, r1))), fSv = G / (gmE * r4 * 2 * Math.PI * r13 * c6), fOut = 1 / (2 * Math.PI * c5 * par(r14, r15 + rl));
+  const hpAll = f => [fIn, fSv, fOut].reduce((q, fc) => q * (f / fc) / Math.hypot(1, f / fc), 1);
+  let lo = 0.01, hi = 1e4;
+  for (let i = 0; i < 60; i++) { const mid = Math.sqrt(lo * hi); hpAll(mid) < Math.SQRT1_2 ? lo = mid : hi = mid; }
+  const rEq = rbb / 3 + 1 / (2 * gm) + rp, en = Math.sqrt(kT4 * rEq), enS = Math.sqrt(kT4 * par(rs, r1)), enT = Math.hypot(en, enS);
+  const un = enT * Math.sqrt(19980) * G * aO, ua = vin * a * G * aO, sn = 20 * Math.log10(ua / un);
+  const swing = vs - VDIODE - 2, vmax = swing / Math.SQRT2 / (G * a);
+  const fRc = 1 / (2 * Math.PI * r5 * c7), psr = G / (gmE * r4) / Math.hypot(1, 100 / fRc), tau = 1 / (2 * Math.PI * fSv);
+  const items = [
+    ["Verstärkung", sg(G) + "-fach · " + sg(20 * Math.log10(G)) + " dB",
+     "G = 1 + Rf / R7\nG = 1 + " + sg(rf) + " Ω / " + sg(r7) + " Ω = " + sg(G, 4) + "\nmit Tonabnehmer und Last: G · a · RL/(R15+RL) = " + sg(G * a * aO, 4),
+     "Die Gegenkopplung ist so stark, dass nur das Widerstandsverhältnis zählt. Bei R7 = 3,3 Ω gehen schon 30 mΩ Leiterbahn- und Lötwiderstand mit rund 1 % ein; Widerstände mit 1 % Toleranz ergeben bis zu ±2 %.",
+     "Sinusgenerator 1 kHz auf einen Spannungsteiler 10 kΩ : 10 Ω geben. Der teilt durch 1001 und bildet zugleich den kleinen Innenwiderstand eines MC-Systems nach. Generatorspannung vor dem Teiler und Ausgangsspannung messen: Ua · 1001 / Ugen ergibt G · a, den Faktor a aus der nächsten Zeile herausrechnen."],
+    ["Abschwächung am Eingang", sg(a) + " · " + sg(20 * Math.log10(a)) + " dB",
+     "a = R1 / (Rs + R1)\na = " + sg(r1) + " Ω / (" + sg(rs) + " Ω + " + sg(r1) + " Ω) = " + sg(a, 4),
+     "Der Tonabnehmer ist als reiner Widerstand gerechnet. Die Induktivität von MC-Systemen liegt im Mikrohenry-Bereich und spielt im Hörbereich keine Rolle.",
+     "Den Innenwiderstand aus dem Datenblatt des Tonabnehmers nehmen. Nicht mit dem Ohmmeter am System messen: Der Messstrom kann die feine Spule gefährden."],
+    ["Arbeitspunkt und Steilheit", sg(gm * 1e3) + " mS · wirksam " + sg(gmE * 1e3) + " mS",
+     "Ic = U(R4) / R4\ngm = Ic / UT = " + sg(ic * 1e3) + " mA / 25,85 mV = " + sg(gm * 1e3) + " mS\ngm,eff = gm / (1 + gm · (R7 ‖ Rf)) = " + sg(gmE * 1e3) + " mS",
+     "UT = 25,85 mV gilt bei 27 °C. Die drei Transistoren teilen sich den Strom gleichmäßig; in der Praxis streut das um einige Prozent, für Verstärkung und Rauschen ist das unerheblich.",
+     "Gleichspannung über R4 mit dem Multimeter messen und durch R4 teilen. Die Spannung über R5 geteilt durch R5 ergibt den Strom beider Kanäle zusammen."],
+    ["Untere Grenzfrequenz", sg(Math.sqrt(lo * hi)) + " Hz",
+     "f(C2) = 1 / (2π · C2 · (R2‖R3 + Rs‖R1)) = " + sg(fIn) + " Hz\nf(Servo) = G / (gm,eff · R4 · 2π · R13 · C6) = " + sg(fSv) + " Hz\nf(C5) = 1 / (2π · C5 · (R14 ‖ (R15+RL))) = " + sg(fOut) + " Hz\nalle drei zusammen, −3 dB bei " + sg(Math.sqrt(lo * hi)) + " Hz",
+     "Jeder Hochpass ist erster Ordnung gerechnet. Die Grenzfrequenz am Ausgang hängt direkt vom Eingangswiderstand der folgenden Stufe ab. Elkos haben ±20 % Toleranz; bei C2 verschiebt das nur einen Wert weit unter 1 Hz.",
+     "Bei 1 kHz die Ausgangsspannung notieren, dann die Frequenz senken, bis sie auf 70,7 % gefallen ist. Mit dem Oszilloskop messen: Viele Multimeter zeigen unter 40 Hz zu wenig an."],
+    ["Rauschen und Rauschabstand", sg(enT * 1e9) + " nV/√Hz · " + sg(sn) + " dB",
+     "en = √(4kT · (rbb'/3 + 1/(2·gm) + R7‖Rf)) = √(4kT · " + sg(rEq) + " Ω) = " + sg(en * 1e9) + " nV/√Hz\nTonabnehmer: √(4kT · (Rs‖R1)) = " + sg(enS * 1e9) + " nV/√Hz\nzusammen " + sg(enT * 1e9) + " nV/√Hz\nUn = en · √(19980 Hz) · G · RL/(R15+RL) = " + volts(un).join(" ") + "\nRauschabstand = 20 · log(Ua / Un) = " + sg(sn) + " dB bei Ua = " + volts(ua).join(" "),
+     "300 K, weißes Rauschen ohne 1/f-Anteil, kein Brumm. rbb' = 40 Ω ist ein Schätzwert, der nicht im Datenblatt steht und streut. Basisstromrauschen und zweite Stufe tragen rund 1 % bei; der Simulator oben rechnet sie mit, dieser Rechner nicht.",
+     "Eingang mit einem Widerstand in Höhe von Rs abschließen, Gerät in ein geschlossenes Metallgehäuse. Am Ausgang einen rauscharmen Messverstärker (etwa +40 dB) und einen Bandpass 20 Hz – 20 kHz nachschalten, dann Effektivwert messen (Echt-Effektivwert-Voltmeter oder Soundkarte). Das Eigenrauschen der Messkette getrennt messen und quadratisch abziehen."],
+    ["Größte Eingangsspannung", volts(vmax).join(" ") + " · " + sg(20 * Math.log10(vmax / vin)) + " dB Reserve",
+     "Û(aus,max) = Ub − 0,3 V − 2 V = " + sg(swing) + " V\nU(ein,max) = Û(aus,max) / (√2 · G · a) = " + volts(vmax).join(" ") + " effektiv\nReserve = 20 · log(U(ein,max) / U(ein)) = " + sg(20 * Math.log10(vmax / vin)) + " dB",
+     "0,3 V fallen an der Schutzdiode ab. Die 2 V Abstand zur Versorgung sind ein üblicher Wert für den NE5532 und hängen von der Last ab.",
+     "Pegel am Generator erhöhen, bis am Oszilloskop die Kuppen des Sinus flach werden. Die Eingangsspannung kurz davor ist der Messwert."],
+    ["Klirrfaktor und THD+N", "Rauschanteil " + pct(un / ua),
+     "THD = √(U2² + U3² + …) / U1\nTHD+N = √(THD² + (Un / Ua)²)\nUn / Ua = " + volts(un).join(" ") + " / " + volts(ua).join(" ") + " = " + pct(un / ua),
+     "Bei Nennpegel liegt der Ausgang im Millivoltbereich, die Oberwellen verschwinden im Rauschen. Der Wert oben ist deshalb allein der Rauschanteil; den Klirranteil rechnet der Simulator (Kennlinie der Transistoren, Annahme für IC1).",
+     "Klirrarmen Generator (eine gute Soundkarte reicht) über den Teiler 10 kΩ : 10 Ω anschließen, den Ausgang auf einen FFT-Analysator geben. Lange FFT (32 768 Punkte oder mehr) und 16 oder mehr Mittelungen wählen, damit die Oberwellen aus dem Rauschen treten. Vorher den Eigenklirr der Messkette im Schleifentest prüfen. Aussagekräftig wird es erst bei etwa +20 dB über Nennpegel."],
+    ["Brummunterdrückung der −15-V-Schiene (100 Hz)", sg(-20 * Math.log10(psr)) + " dB",
+     "f(RC) = 1 / (2π · R5 · C7) = " + sg(fRc) + " Hz\nÜbertragung = G / (gm,eff · R4) · 1 / √(1 + (100 Hz / f(RC))²) = " + sg(psr) + "\n= " + sg(20 * Math.log10(psr)) + " dB",
+     "Gerechnet ist nur der Weg über R4 in die Eingangsstufe. Nicht enthalten: die +15-V-Schiene (dort wirkt die Betriebsspannungsunterdrückung der OPVs), Brummschleifen und Einstreuung in die Eingangsleitung.",
+     "Eingang abschließen. In die −15-V-Zuleitung eine Wechselspannung von 100 Hz einkoppeln (etwa 100 mV, über einen kleinen Trafo oder einen Kondensator), an der Klemme messen und mit der Spannung am Ausgang vergleichen."],
+    ["Einschwingen des DC-Servos", "τ = " + sg(tau) + " s · etwa " + sg(4.6 * tau, 2) + " s",
+     "τ = 1 / (2π · f(Servo)) = " + sg(tau) + " s\nt(1 %) ≈ 4,6 · τ = " + sg(4.6 * tau) + " s",
+     "Näherung erster Ordnung. Die Offsetspannung von IC2 (TL072, typisch 3 mV) bleibt als Gleichspannung am Ausgang von IC1 stehen; C5 hält sie vom Ausgang fern.",
+     "Oszilloskop gleichspannungsgekoppelt an den Ausgang von IC1 (vor C5), langsame Zeitbasis, Gerät einschalten und die Zeit bis zur Ruhe ablesen."],
+  ];
+  const open = [...document.querySelectorAll("#calcOut details")].map(d => d.open);
+  $("calcOut").innerHTML = items.map((it, i) =>
+    '<details class="calc"' + (open[i] ? " open" : "") + "><summary><span>" + it[0] + "</span><b>" + (it[1].includes("NaN") ? "Eingabe prüfen" : it[1]) + "</b></summary>" +
+    '<div class="body"><h3>Formel und eingesetzte Werte</h3><div class="f">' + it[2] + "</div><h3>Annahmen</h3><p>" + it[3] + "</p><h3>So misst man es</h3><p>" + it[4] + "</p></div></details>").join("");
+}
+$("calcIn").innerHTML = CALC_FIELDS.map(f => '<div class="fld">' + f[1] + '<input type="number" step="any" min="0" id="' + f[0] + '"></div>').join("");
+CALC_FIELDS.forEach(f => $(f[0]).addEventListener("input", calcRun));
+$("calcReset").onclick = calcFill;
+calcFill();
 
 LABELS.forEach((t, i) => {
   const b = document.createElement("button");

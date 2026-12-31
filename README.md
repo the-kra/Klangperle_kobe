@@ -74,10 +74,14 @@ Dazu kommen die üblichen Messungen für so einen Verstärker:
 - Rechteckantwort bei 20 Hz bis 10 kHz, gerechnet mit IIR-Filtern
 - Rauschabstand unbewertet, A-bewertet und nach RIAA-Entzerrung
 - maximale Eingangsspannung, Übersteuerungsreserve, Impedanzen, Brummunterdrückung der negativen Schiene, Einschwingzeit des DC-Servos
+- Schaltbild eines Kanals: Die gesteckte Brücke und die Widerstände, die die Verstärkung bestimmen, sind hervorgehoben; Brücken lassen sich anklicken, die Maus über einem Bauteil zeigt Wert und Aufgabe
+- Zweikanal-Oszilloskop: Messpunkt im Schaltbild anklicken, Frequenz wählen, wahlweise mit Gleichanteil
+- Rechner „Nachrechnen und nachmessen“: Bauteilwerte frei eingeben, zu jedem Wert Formel, eingesetzte Zahlen, Annahmen und Messanleitung
 
-Es ist ein vereinfachtes Rechenmodell, keine SPICE-Simulation: Verhalten oberhalb von 100 kHz, die Verzerrungen
-und das Rauschen von IC1, Kanaltrennung, Intermodulation und Bauteiltoleranzen sind nicht enthalten. Im realen
-Aufbau bestimmt voraussichtlich IC1 den Klirrfaktor, nicht die Eingangsstufe.
+Es ist ein vereinfachtes Rechenmodell, keine SPICE-Simulation: Verhalten oberhalb von 100 kHz, 1/f-Rauschen,
+Kanaltrennung, Intermodulation und Bauteiltoleranzen sind nicht enthalten. Der Eigenklirr von IC1 ist eine
+einstellbare Annahme. Bei Nennpegel liegen die Oberwellen weit unter dem Rauschen, ein Messgerät zeigt dort
+praktisch nur das Rauschen an (THD+N rund 0,04 %).
 
 ## Stand und Grenzen
 
