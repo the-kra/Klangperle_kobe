@@ -119,6 +119,14 @@ Mit aktivierten GitHub Pages läuft der Simulator direkt im Browser: <https://th
 Die Schaltung folgt dem Moving-Coil-Vorverstärker von Douglas Self (Eingangsstufe Tr1–Tr3 nach dem
 veröffentlichten Erratum korrigiert).
 
+## Kaffee spendieren
+
+Hat dir das Projekt geholfen? Dann freue ich mich über einen Kaffee – der Betrag ist frei wählbar, bezahlt wird über Stripe:
+
+<a href="https://donate.stripe.com/dRm4gzfTi3jCdOYdf9dQQ01"><img src="docs/kaffee_qr.png" alt="QR-Code: Kaffee spendieren" width="180"></a>
+
+[https://donate.stripe.com/dRm4gzfTi3jCdOYdf9dQQ01](https://donate.stripe.com/dRm4gzfTi3jCdOYdf9dQQ01)
+
 ---
 
 <p align="right"><sub>ein Projekt von</sub><br><img src="docs/kranzlab.png" alt="kranzlab" width="220"></p>
