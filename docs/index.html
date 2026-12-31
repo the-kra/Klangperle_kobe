@@ -37,7 +37,10 @@
   label { display: flex; justify-content: space-between; margin: 14px 0 4px; font-size: 13.5px; }
   label b { font-variant-numeric: tabular-nums; color: var(--accent2); font-weight: 600; white-space: nowrap; margin-left: 10px; }
   input[type=range] { width: 100%; accent-color: var(--accent); }
-  .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
+  .tiles { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 14px; }
+  @media (max-width: 1100px) { .tiles { grid-template-columns: repeat(3, 1fr); } }
+  #thdplot, #fftplot, #sqplot { height: 260px; }
+  label.check { cursor: pointer; } label.check input { accent-color: var(--accent); margin-right: 6px; }
   @media (max-width: 700px) { .tiles { grid-template-columns: repeat(2, 1fr); } }
   .tile { border: 1px solid var(--line); border-radius: 12px; padding: 12px; background: rgba(0,0,0,.18); }
   .tile .k { color: var(--dim); font-size: 12px; }
@@ -107,6 +110,7 @@
         <div class="tile"><div class="k">Ausgang bei 1 kHz</div><div class="v" id="tVout"></div><div class="u" id="tVoutU"></div></div>
         <div class="tile"><div class="k">Untere Grenzfrequenz (−3 dB)</div><div class="v" id="tFl"></div><div class="u">Hz</div></div>
         <div class="tile"><div class="k">Rauschabstand (20 Hz – 20 kHz)</div><div class="v" id="tSN"></div><div class="u">dB, unbewertet</div></div>
+        <div class="tile"><div class="k">Klirrfaktor Eingangsstufe (1 kHz)</div><div class="v" id="tThd"></div><div class="u" id="tThdU"></div></div>
       </div>
       <div class="card">
         <h2>Frequenzgang</h2>
@@ -130,12 +134,76 @@
     </div>
   </div>
 
+  <div class="two">
+    <div class="card">
+      <h2>Klirrfaktor</h2>
+      <label><span>Aussteuerung gegenüber Nennpegel</span> <b id="vLvl"></b></label>
+      <input type="range" id="Lvl" min="-20" max="40" step="1" value="0">
+      <table id="thd" style="margin-top:10px"></table>
+    </div>
+    <div class="card">
+      <h2>Klirrfaktor der Eingangsstufe über der Frequenz</h2>
+      <canvas id="thdplot" width="1600" height="520"></canvas>
+      <div class="legend">
+        <span><i style="background:var(--accent)"></i>Gesamt (k2 und k3)</span>
+        <span><i style="background:var(--accent2)"></i>k2</span>
+        <span><i style="background:var(--ok)"></i>k3</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="two">
+    <div class="card">
+      <h2>Spektrum am Ausgang (FFT, 1 kHz)</h2>
+      <label><span>Brumm auf der −15-V-Schiene (100 Hz und Oberwellen)</span> <b id="vHum"></b></label>
+      <input type="range" id="Hum" min="0" max="50" step="0.5" value="2">
+      <label class="check"><span><input type="checkbox" id="Comb"> Kammfilter 50 Hz und Vielfache zuschalten</span> <b id="vComb"></b></label>
+      <canvas id="fftplot" width="1600" height="520" style="margin-top:8px"></canvas>
+      <div class="legend">
+        <span><i style="background:var(--accent)"></i>4096-Punkte-FFT, 12,5 Hz je Linie, Messton 1012,5 Hz, mit berechnetem Rauschen und Brumm</span>
+        <span><i style="background:var(--accent2)"></i>Oberwellen k2 … k5</span>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Rechteckantwort</h2>
+      <label><span>Frequenz des Rechtecksignals</span> <b id="vSq"></b></label>
+      <input type="range" id="Sq" min="0" max="3" step="1" value="1">
+      <canvas id="sqplot" width="1600" height="520" style="margin-top:8px"></canvas>
+      <div class="legend">
+        <span><i style="background:var(--accent)"></i>Ausgang (drei Hochpässe als IIR-Filter, 96 kHz Abtastrate)</span>
+        <span><i style="background:var(--accent2)"></i>ideales Rechteck</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="two">
+    <div class="card">
+      <h2>Typische Messwerte</h2>
+      <table id="meas"></table>
+    </div>
+    <div class="card">
+      <h2>Rauschabstand mit Bewertung</h2>
+      <table id="wsn"></table>
+      <h2 style="margin-top:18px">Nicht aus dem Modell berechenbar</h2>
+      <table>
+        <tr><td>Kanaltrennung (Übersprechen links/rechts)</td><td>hängt vom Aufbau ab</td></tr>
+        <tr><td>Intermodulation</td><td>bestimmt IC1</td></tr>
+        <tr><td>Brummeinstreuung in die Eingangsleitungen</td><td>hängt von Verdrahtung und Gehäuse ab</td></tr>
+      </table>
+    </div>
+  </div>
+
   <p class="note">
     <b>Was das Modell rechnet:</b> Verstärkung aus dem Gegenkopplungsteiler (R7 = 3,3 Ω gegen die über die Steckbrücke gewählte Kette R8…R12),
     Belastung des Tonabnehmers durch R1, die drei Hochpässe (C2 am Eingang, DC-Servo IC2 mit R13/C6, Ausgang C5 mit R14 und der Last),
-    die Gleichstrom-Arbeitspunkte der drei parallelen PNP-Transistoren und das thermische sowie Schrot-Rauschen der Eingangsstufe.<br>
-    <b>Was es nicht rechnet:</b> Verhalten oberhalb von 100 kHz (Stabilität, Bandbreite der OPVs), Verzerrungen, Rauschen von IC1 und des Netzteils,
-    Bauteiltoleranzen. Der Servo-Hochpass und die Arbeitspunkte sind Näherungen. Es ersetzt keine SPICE-Simulation und keine Messung am Aufbau.
+    die Gleichstrom-Arbeitspunkte der drei parallelen PNP-Transistoren, das thermische sowie Schrot-Rauschen der Eingangsstufe
+    und den Klirrfaktor, den die gekrümmte Kennlinie der Transistoren nach Abzug der Gegenkopplung übrig lässt (dazu das Abschneiden an der Versorgung).
+    Das FFT-Spektrum, die Rechteckantwort (IIR-Filter) und der bewertete Rauschabstand (A-Kurve, RIAA) werden aus denselben Größen gebildet.
+    Der Brumm ist eine angenommene Welligkeit der −15-V-Schiene, kein Messwert; der Kammfilter (IIR, Kerben bei 50 Hz und Vielfachen) rechnet ihn wieder heraus;
+    das Rauschen der nachfolgenden MM-Stufe ist dabei nicht enthalten.<br>
+    <b>Was es nicht rechnet:</b> Verhalten oberhalb von 100 kHz (Stabilität, Bandbreite der OPVs), die Verzerrungen des OPV IC1 und der Kondensatoren, Rauschen von IC1 und des Netzteils,
+    Bauteiltoleranzen. Der Servo-Hochpass, die Arbeitspunkte und der Klirrfaktor sind Näherungen. Im realen Aufbau bestimmt voraussichtlich IC1 den Klirrfaktor, nicht die Transistoren;
+    für einen NE5532 nennt die Literatur typisch unter 0,001 % – dieser Richtwert ist nicht berechnet. Es ersetzt keine SPICE-Simulation und keine Messung am Aufbau.
   </p>
   <div class="brand"><span><a href="https://github.com/the-kra/Klangperle_kobe">Klangperle_kobe</a> · by</span><img alt="kranzlab" src="data:image/png;base64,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"></div>
 </div>
@@ -149,6 +217,7 @@ const C1 = 470e-12, C2 = 220e-6, C5 = 1e-6, C6 = 100e-9;
 const R13 = 2.2e6, R14 = 10e3, R15 = 100;
 const VT = 0.02585, IS = 650.6e-18, kT4 = 4 * 1.380649e-23 * 300;
 const VDIODE = 0.3;                              // Verpolschutz 1N5819
+const R6 = 2.2e6, C4 = 15e-12;                   // Gegenkopplung um IC1 (Transimpedanz der zweiten Stufe)
 
 let jp = 2;
 const $ = id => document.getElementById(id);
@@ -164,7 +233,7 @@ function volts(v) {
 }
 
 function inputs() {
-  return { Rs: +$("Rs").value, Vin: +$("Vin").value * 1e-3, RL: +$("RL").value * 1e3,
+  return { lvl: +$("Lvl").value, Rs: +$("Rs").value, Vin: +$("Vin").value * 1e-3, RL: +$("RL").value * 1e3,
            Vs: +$("Vs").value, Rbb: +$("Rbb").value, beta: +$("Beta").value };
 }
 
@@ -207,6 +276,196 @@ function model(p) {
   const bw = 20000 - 20;
   const vnIn = enTot * Math.sqrt(bw);
   return { Rf, G, dc, gm, aSrc, aOut, fIn, fServo, fOut, H, enAmp, enSrc, enTot, vnIn, rEq };
+}
+
+// Klirrfaktor der Eingangsstufe: Die Transistoren liefern den Signalstrom i = Uaus / |Zf| in die zweite Stufe.
+// Ihre Exponentialkennlinie erzeugt daraus k2 = i/(4 Ic) und k3 = (i/Ic)^2 / 24; die Gegenkopplung
+// (lokal ueber R7 || Rf, global ueber IC1) teilt das durch F = 1 + gm (Rp + beta Zf), ausgewertet bei der Oberwelle.
+function zf(f) { const fz = 1 / (2 * Math.PI * R6 * C4); return { re: R6 / (1 + (f / fz) ** 2), im: -R6 * (f / fz) / (1 + (f / fz) ** 2) }; }
+function thdStage(m, f, vPeak) {
+  const beta = R7 / (R7 + m.Rf), rp = par(R7, m.Rf);
+  const mag = z => Math.hypot(z.re, z.im);
+  const F = fh => { const z = zf(fh); return Math.hypot(1 + m.gm * (rp + beta * z.re), m.gm * beta * z.im); };
+  const x = vPeak / mag(zf(f)) / m.dc.ic;
+  const k2 = x / 4 * mag(zf(2 * f)) / mag(zf(f)) / F(2 * f);
+  const k3 = x * x / 24 * mag(zf(3 * f)) / mag(zf(f)) / F(3 * f);
+  return { k2, k3, thd: Math.hypot(k2, k3), loop: F(f) };
+}
+// Abschneiden an der Versorgung: Klirrfaktor einer hart begrenzten Sinusschwingung (Oberwellen 2..25).
+function thdClip(vPeak, limit) {
+  if (vPeak <= limit) return 0;
+  const N = 2048, a = [], b = [];
+  for (let h = 1; h <= 25; h++) { a[h] = 0; b[h] = 0; }
+  for (let i = 0; i < N; i++) {
+    const t = 2 * Math.PI * i / N, y = Math.max(-limit, Math.min(limit, vPeak * Math.sin(t)));
+    for (let h = 1; h <= 25; h++) { a[h] += y * Math.sin(h * t); b[h] += y * Math.cos(h * t); }
+  }
+  let sum = 0;
+  for (let h = 2; h <= 25; h++) sum += a[h] * a[h] + b[h] * b[h];
+  return Math.sqrt(sum / (a[1] * a[1] + b[1] * b[1]));
+}
+function pct(x) {
+  const v = x * 100;
+  if (v === 0) return "0 %";
+  if (v < 1e-6) return "< 0,000001 %";
+  return v.toLocaleString("de-AT", { maximumSignificantDigits: 2 }) + " %";
+}
+
+function drawThd(m, vPeak) {
+  const c = $("thdplot"), g = c.getContext("2d"), W = c.width, Ht = c.height;
+  const L = 130, R = 30, T = 20, B = 60, f0 = 20, f1 = 20000;
+  g.clearRect(0, 0, W, Ht);
+  const pts = [];
+  for (let i = 0; i <= 200; i++) { const f = f0 * Math.pow(f1 / f0, i / 200); pts.push([f, thdStage(m, f, vPeak)]); }
+  const top = Math.ceil(Math.log10(Math.max(...pts.map(q => q[1].thd)) * 100)) + 1, bot = top - 5;
+  const X = f => L + Math.log10(f / f0) / Math.log10(f1 / f0) * (W - L - R);
+  const Y = v => T + (top - Math.log10(Math.max(v * 100, 1e-30))) / (top - bot) * (Ht - T - B);
+  g.font = "22px -apple-system, Segoe UI, sans-serif"; g.lineWidth = 1;
+  [20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000].forEach(f => {
+    g.strokeStyle = "rgba(255,255,255,.12)"; g.beginPath(); g.moveTo(X(f), T); g.lineTo(X(f), Ht - B); g.stroke();
+    g.fillStyle = "#9aa7b8"; g.textAlign = "center"; g.fillText(f >= 1000 ? (f / 1000) + " k" : f, X(f), Ht - B + 30);
+  });
+  g.fillText("Frequenz in Hz", (L + W - R) / 2, Ht - 6);
+  for (let e = bot; e <= top; e++) {
+    g.strokeStyle = "rgba(255,255,255,.14)"; g.beginPath(); g.moveTo(L, Y(Math.pow(10, e - 2))); g.lineTo(W - R, Y(Math.pow(10, e - 2))); g.stroke();
+    g.fillStyle = "#9aa7b8"; g.textAlign = "right";
+    g.fillText(Math.pow(10, e).toLocaleString("de-AT", { maximumSignificantDigits: 1 }) + " %", L - 10, Y(Math.pow(10, e - 2)) + 7);
+  }
+  [["k2", "#ffb454", 3], ["k3", "#5fd38d", 3], ["thd", "#4cc2ff", 4]].forEach(([k, col, w]) => {
+    g.strokeStyle = col; g.lineWidth = w; g.lineJoin = "round"; g.beginPath();
+    pts.forEach((q, i) => { const y = Math.max(T, Math.min(Ht - B, Y(q[1][k]))); i ? g.lineTo(X(q[0]), y) : g.moveTo(X(q[0]), y); });
+    g.stroke();
+  });
+}
+
+// ---- Bewertungsfilter ----------------------------------------------------
+function aWeight(f) {                                  // A-Bewertung nach IEC 61672, 0 dB bei 1 kHz
+  const f2 = f * f;
+  return 1.2589 * (12194 ** 2 * f2 * f2) /
+    ((f2 + 20.6 ** 2) * Math.sqrt((f2 + 107.7 ** 2) * (f2 + 737.9 ** 2)) * (f2 + 12194 ** 2));
+}
+function riaa(f) {                                     // RIAA-Wiedergabeentzerrung, auf 1 kHz normiert
+  const h = x => { const w = 2 * Math.PI * x, g = t => Math.hypot(1, w * t); return g(318e-6) / (g(3180e-6) * g(75e-6)); };
+  return h(f) / h(1000);
+}
+function bandNoise(en, weight) {                       // Effektivwert von weissem Rauschen 20 Hz .. 20 kHz
+  let sum = 0;
+  const n = 400;
+  for (let i = 0; i < n; i++) {
+    const fa = 20 * Math.pow(1000, i / n), fb = 20 * Math.pow(1000, (i + 1) / n), fm = Math.sqrt(fa * fb);
+    sum += (en * weight(fm)) ** 2 * (fb - fa);
+  }
+  return Math.sqrt(sum);
+}
+
+// ---- FFT (Radix 2) ---------------------------------------------------------
+function fft(re, im) {
+  const n = re.length;
+  for (let i = 1, j = 0; i < n; i++) {
+    let bit = n >> 1;
+    for (; j & bit; bit >>= 1) j ^= bit;
+    j ^= bit;
+    if (i < j) { [re[i], re[j]] = [re[j], re[i]]; [im[i], im[j]] = [im[j], im[i]]; }
+  }
+  for (let len = 2; len <= n; len <<= 1) {
+    const ang = -2 * Math.PI / len;
+    for (let i = 0; i < n; i += len) {
+      for (let k = 0; k < len / 2; k++) {
+        const wr = Math.cos(ang * k), wi = Math.sin(ang * k);
+        const ur = re[i + k], ui = im[i + k];
+        const vr = re[i + k + len / 2] * wr - im[i + k + len / 2] * wi;
+        const vi = re[i + k + len / 2] * wi + im[i + k + len / 2] * wr;
+        re[i + k] = ur + vr; im[i + k] = ui + vi;
+        re[i + k + len / 2] = ur - vr; im[i + k + len / 2] = ui - vi;
+      }
+    }
+  }
+}
+function gaussian(seed) {                              // fester Startwert: das Bild bleibt beim Schieben ruhig
+  let x = seed >>> 0;
+  const u = () => { x = (1664525 * x + 1013904223) >>> 0; return (x + 0.5) / 4294967296; };
+  return () => Math.sqrt(-2 * Math.log(u())) * Math.cos(2 * Math.PI * u());
+}
+
+// IIR-Kammfilter H(z) = (1+r)/2 * (1 - z^-D) / (1 - r z^-D) mit Kerben bei 0, 50, 100, 150 ... Hz.
+// Gerechnet wird der eingeschwungene Zustand, also der Betrag des Frequenzgangs.
+const COMB_R = 0.97;
+function combGain(f) {
+  const th = 2 * Math.PI * f / 50;
+  return (1 + COMB_R) / 2 * Math.hypot(1 - Math.cos(th), Math.sin(th)) / Math.hypot(1 - COMB_R * Math.cos(th), COMB_R * Math.sin(th));
+}
+const HUM_LINES = [[100, 1], [200, 0.3], [300, 0.15]];   // Zweiweggleichrichtung: 100 Hz und Oberwellen
+
+function drawFft(m, vPk, swing, hum, comb) {
+  const N = 4096, fs = 51200, BIN = 81, f1k = BIN * fs / N;   // 12,5 Hz je Linie, Messton 1012,5 Hz (kein Vielfaches von 50 Hz)
+  const t = thdStage(m, f1k, vPk), rnd = gaussian(12345);
+  const sigma = m.enTot * m.G * m.aOut * Math.sqrt(fs / 2);
+  const re = new Float64Array(N), im = new Float64Array(N);
+  for (let i = 0; i < N; i++) {
+    const w = 2 * Math.PI * f1k * i / fs;
+    let y = vPk * (Math.sin(w) + t.k2 * Math.cos(2 * w) + t.k3 * Math.sin(3 * w));
+    y = Math.max(-swing, Math.min(swing, y));
+    let h = 0;
+    hum.forEach(([f, v]) => { h += v * Math.SQRT2 * Math.sin(2 * Math.PI * f * i / fs + 1); });
+    re[i] = y * m.aOut + h + sigma * rnd();
+  }
+  fft(re, im);
+  const db = [];
+  for (let k = 1; k < N / 2; k++) {
+    const f = k * fs / N;
+    db.push([f, 20 * Math.log10(Math.hypot(re[k], im[k]) * 2 / N / Math.SQRT2 * (comb ? combGain(f) : 1) + 1e-30)]);
+  }
+  const c = $("fftplot"), g = c.getContext("2d"), W = c.width, Ht = c.height;
+  const L = 130, R = 30, T = 20, B = 60, fa = 10, fb = 20000;
+  g.clearRect(0, 0, W, Ht);
+  const top = Math.ceil((db[BIN - 1][1] + 10) / 20) * 20, bot = top - 180;
+  const X = f => L + Math.log10(f / fa) / Math.log10(fb / fa) * (W - L - R);
+  const Y = d => T + (top - Math.max(bot, Math.min(top, d))) / (top - bot) * (Ht - T - B);
+  g.font = "22px -apple-system, Segoe UI, sans-serif"; g.lineWidth = 1;
+  [10, 100, 1000, 10000].forEach(f => {
+    g.strokeStyle = "rgba(255,255,255,.14)"; g.beginPath(); g.moveTo(X(f), T); g.lineTo(X(f), Ht - B); g.stroke();
+    g.fillStyle = "#9aa7b8"; g.textAlign = "center"; g.fillText(f >= 1000 ? (f / 1000) + " k" : f, X(f), Ht - B + 30);
+  });
+  g.fillText("Frequenz in Hz", (L + W - R) / 2, Ht - 6);
+  for (let d = bot; d <= top; d += 20) {
+    g.strokeStyle = "rgba(255,255,255,.14)"; g.beginPath(); g.moveTo(L, Y(d)); g.lineTo(W - R, Y(d)); g.stroke();
+    g.fillStyle = "#9aa7b8"; g.textAlign = "right"; g.fillText(d + " dBV", L - 10, Y(d) + 7);
+  }
+  g.strokeStyle = "#4cc2ff"; g.lineWidth = 2; g.beginPath();
+  db.forEach((q, i) => { if (q[0] > fb) return; i ? g.lineTo(X(q[0]), Y(q[1])) : g.moveTo(X(q[0]), Y(q[1])); });
+  g.stroke();
+  g.fillStyle = "#ffb454";
+  for (let h = 2; h <= 5; h++) { const q = db[h * BIN - 1]; g.beginPath(); g.arc(X(q[0]), Y(q[1]), 7, 0, 7); g.fill(); }
+}
+
+// ---- Rechteckantwort: drei Hochpaesse erster Ordnung als IIR-Filter -------
+function drawSquare(m, fsq) {
+  const fs = 96000, per = Math.round(fs / fsq), settle = Math.ceil(2.5 * fs / per) * per, n = settle + 2 * per;
+  const hp = fc => { const a = 1 / (1 + 2 * Math.PI * fc / fs); let x1 = 0, y1 = 0; return x => { y1 = a * (y1 + x - x1); x1 = x; return y1; }; };
+  const chain = [hp(m.fIn), hp(m.fServo), hp(m.fOut)], out = [];
+  for (let i = 0; i < n; i++) {
+    const x = (i % per) < per / 2 ? 1 : -1;
+    const y = chain.reduce((v, f) => f(v), x);
+    if (i >= settle) out.push([x, y]);
+  }
+  const c = $("sqplot"), g = c.getContext("2d"), W = c.width, Ht = c.height, L = 100, R = 30, T = 20, B = 60;
+  g.clearRect(0, 0, W, Ht);
+  const X = i => L + i / (out.length - 1) * (W - L - R), Y = v => T + (1.6 - v) / 3.2 * (Ht - T - B);
+  g.font = "22px -apple-system, Segoe UI, sans-serif"; g.lineWidth = 1;
+  [-1, 0, 1].forEach(v => {
+    g.strokeStyle = "rgba(255,255,255,.14)"; g.beginPath(); g.moveTo(L, Y(v)); g.lineTo(W - R, Y(v)); g.stroke();
+    g.fillStyle = "#9aa7b8"; g.textAlign = "right"; g.fillText((v > 0 ? "+" : "") + v * 100 + " %", L - 10, Y(v) + 7);
+  });
+  g.textAlign = "center";
+  g.fillText("zwei Perioden = " + fmt(2000 / fsq, fsq >= 1000 ? 1 : 0) + " ms", (L + W - R) / 2, Ht - 14);
+  [[0, "#ffb454", 2, [10, 8]], [1, "#4cc2ff", 4, []]].forEach(([k, col, w, dash]) => {
+    g.setLineDash(dash); g.strokeStyle = col; g.lineWidth = w; g.lineJoin = "round"; g.beginPath();
+    out.forEach((q, i) => i ? g.lineTo(X(i), Y(q[k])) : g.moveTo(X(i), Y(q[k])));
+    g.stroke();
+  });
+  g.setLineDash([]);
+  const tilt = (out[0][1] - out[Math.floor(per / 2) - 2][1]) / out[0][1] * 100;
+  return tilt;
 }
 
 function lowCorner(m) {
@@ -301,6 +560,67 @@ function update() {
     row("Aussteuerung", clip ? '<span class="warn">übersteuert</span>'
       : '<span class="ok">' + fmt(20 * Math.log10(swing / (vout * Math.SQRT2)), 1) + " dB Reserve</span>");
   draw(m);
+
+  // Klirrfaktor
+  const lvlFac = Math.pow(10, p.lvl / 20);
+  const vPk = vout * Math.SQRT2 * lvlFac / m.aOut;            // Spitzenwert am OPV-Ausgang
+  $("vLvl").textContent = (p.lvl > 0 ? "+" : "") + p.lvl + " dB";
+  const t1 = thdStage(m, 1000, vPk), t20 = thdStage(m, 20000, vPk);
+  const kc = thdClip(vPk, swing);
+  const tot = Math.hypot(t1.thd, kc);
+  $("tThd").textContent = pct(thdStage(m, 1000, vout * Math.SQRT2 / m.aOut).thd);
+  $("tThdU").textContent = "bei Nennpegel, ohne IC1";
+  $("thd").innerHTML =
+    row("Ausgangsspannung bei dieser Aussteuerung", volts(vout * lvlFac).join(" ") + " effektiv") +
+    row("Rückführungsfaktor bei 1 kHz", fmt(20 * Math.log10(t1.loop), 1) + " dB") +
+    row("k2 bei 1 kHz", pct(t1.k2)) +
+    row("k3 bei 1 kHz", pct(t1.k3)) +
+    row("Klirrfaktor Eingangsstufe bei 1 kHz", pct(t1.thd)) +
+    row("Klirrfaktor Eingangsstufe bei 20 kHz", pct(t20.thd)) +
+    row("Abschneiden an der Versorgung", kc ? '<span class="warn">' + pct(kc) + "</span>" : '<span class="ok">keines</span>') +
+    row("<b>Klirrfaktor gesamt bei 1 kHz</b> (ohne IC1)", "<b>" + pct(tot) + "</b>");
+  drawThd(m, vPk);
+
+  // Rechteckantwort
+  const fsq = [20, 100, 1000, 10000][+$("Sq").value];
+  $("vSq").textContent = fsq >= 1000 ? (fsq / 1000) + " kHz" : fsq + " Hz";
+  const tilt = drawSquare(m, fsq);
+
+  // Typische Messwerte
+  const vinMax = swing / Math.SQRT2 / (m.G * m.aSrc);
+  const fRail = 1 / (2 * Math.PI * R5 * 47e-6);
+  const railGain = f => (1 / R4) * (1 / m.gm + par(R7, m.Rf)) * m.G / Math.hypot(1, f / fRail);
+  const tau = 1 / (2 * Math.PI * m.fServo);
+  // Brumm am Ausgang: Welligkeit der -15-V-Schiene, gesiebt durch R5/C7, ueber R4 in die Eingangsstufe
+  const ripple = +$("Hum").value * 1e-3, comb = $("Comb").checked;
+  const hum = HUM_LINES.map(([f, a]) => [f, ripple * a * railGain(f) * m.aOut]);
+  const humRms = c => Math.hypot(...hum.map(([f, v]) => v * (c ? combGain(f) : 1)));
+  $("vHum").textContent = fmt(ripple * 1e3, 1) + " mV";
+  $("vComb").textContent = comb ? "ein" : "aus";
+  drawFft(m, vPk, swing, hum, comb);
+  $("meas").innerHTML =
+    row("Maximale Eingangsspannung am Tonabnehmer", volts(vinMax).join(" ") + " effektiv") +
+    row("Maximale Ausgangsspannung", volts(swing / Math.SQRT2 * m.aOut).join(" ") + " effektiv") +
+    row("Übersteuerungsreserve gegenüber Nennpegel", fmt(20 * Math.log10(vinMax / p.Vin), 1) + " dB") +
+    row("Eingangsimpedanz", "100 Ω ‖ 470 pF") +
+    row("Ausgangsimpedanz (oberhalb von " + fmt(m.fOut, 0) + " Hz)", "100 Ω") +
+    row("Brummunterdrückung −15-V-Schiene bei 100 Hz (Näherung)", fmt(-20 * Math.log10(railGain(100)), 1) + " dB") +
+    row("Brummunterdrückung −15-V-Schiene bei 50 Hz (Näherung)", fmt(-20 * Math.log10(railGain(50)), 1) + " dB") +
+    row("Zeitkonstante DC-Servo", fmt(tau, 1) + " s") +
+    row("Einschwingen des Ausgangs auf 1 % nach dem Einschalten", "etwa " + fmt(4.6 * tau, 0) + " s") +
+    row("Dachschräge Rechteck " + $("vSq").textContent, fmt(tilt, 1) + " %");
+
+  // Rauschabstand mit Bewertung
+  const sig = p.Vin * m.aSrc;
+  const snr = w => fmt(20 * Math.log10(sig / bandNoise(m.enTot, w)), 1) + " dB";
+  $("wsn").innerHTML =
+    row("unbewertet, 20 Hz – 20 kHz", snr(() => 1)) +
+    row("A-bewertet", snr(aWeight)) +
+    row("nach RIAA-Entzerrung der MM-Stufe, unbewertet", snr(riaa)) +
+    row("nach RIAA-Entzerrung, A-bewertet", snr(f => riaa(f) * aWeight(f))) +
+    row("Brummspannung am Ausgang", volts(humRms(false)).join(" ") + " effektiv") +
+    row("Fremdspannungsabstand mit Brumm", fmt(20 * Math.log10(vout / Math.hypot(humRms(false), bandNoise(m.enTot, () => 1) * m.G * m.aOut)), 1) + " dB") +
+    row("Fremdspannungsabstand mit Kammfilter", fmt(20 * Math.log10(vout / Math.hypot(humRms(true), bandNoise(m.enTot, combGain) * m.G * m.aOut)), 1) + " dB");
 }
 
 LABELS.forEach((t, i) => {
@@ -311,6 +631,7 @@ LABELS.forEach((t, i) => {
   $("jumpers").appendChild(b);
 });
 document.querySelectorAll("input[type=range]").forEach(e => e.addEventListener("input", update));
+$("Comb").addEventListener("change", update);
 update();
 </script>
 </body>

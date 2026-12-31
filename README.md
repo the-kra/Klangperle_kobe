@@ -67,8 +67,17 @@ sind es 25–30 mA je Schiene.
 einen Kanal Verstärkung, Frequenzgang, Arbeitspunkte, Rauschen und Aussteuerung in Abhängigkeit von
 Steckbrücke, Tonabnehmer, Last und Versorgung.
 
-Es ist ein vereinfachtes Rechenmodell, keine SPICE-Simulation: Verhalten oberhalb von 100 kHz, Verzerrungen,
-das Rauschen von IC1 und Bauteiltoleranzen sind nicht enthalten.
+Dazu kommen die üblichen Messungen für so einen Verstärker:
+
+- Klirrfaktor der Eingangsstufe (k2, k3) über Pegel und Frequenz sowie das Abschneiden an der Versorgung
+- FFT-Spektrum des Ausgangssignals mit Rauschen und angenommenem Netzbrumm, wahlweise mit Kammfilter (50 Hz und Vielfache)
+- Rechteckantwort bei 20 Hz bis 10 kHz, gerechnet mit IIR-Filtern
+- Rauschabstand unbewertet, A-bewertet und nach RIAA-Entzerrung
+- maximale Eingangsspannung, Übersteuerungsreserve, Impedanzen, Brummunterdrückung der negativen Schiene, Einschwingzeit des DC-Servos
+
+Es ist ein vereinfachtes Rechenmodell, keine SPICE-Simulation: Verhalten oberhalb von 100 kHz, die Verzerrungen
+und das Rauschen von IC1, Kanaltrennung, Intermodulation und Bauteiltoleranzen sind nicht enthalten. Im realen
+Aufbau bestimmt voraussichtlich IC1 den Klirrfaktor, nicht die Eingangsstufe.
 
 ## Stand und Grenzen
 
