@@ -152,8 +152,10 @@ def place(netfile, out_pcb, out_dsn):
     edge.SetWidth(MM(0.1))
     board.Add(edge)
 
-    text("MC Head Amp", 22.5, 28.3, 1.6)
-    text("Stereo  v2", 22.5, 31.7, 1.3)
+    text("MC Head Amp", 22.9, 25.0, 1.5)
+    text("Stereo  v2", 22.9, 27.7, 1.1)
+    text("kranzlab", 22.9, 31.6, 1.5)
+    text("Circuit: Douglas Self", 22.9, 34.6, 0.9)
     text("LEFT", 11.8, 2.6, 1.5)
     text("RIGHT", 12.4, H - 2.6, 1.5)
     for lbl, y in (("L", 21.84), ("GND", 26.92), ("R", 33.16), ("GND", 38.24)):

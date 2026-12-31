@@ -149,6 +149,8 @@ def place(netfile, out_pcb, out_dsn):
     text(board, "MC Head Amp  -  Stereo", 38, 9, 2.0)
     text(board, "LEFT", 30, 16, 2.0)
     text(board, "RIGHT", 30, 90 - 16, 2.0)
+    text(board, "kranzlab", 21, 78.6, 1.6)
+    text(board, "Circuit: Douglas Self", 21, 81.6, 1.0)
     for lbl, y in (("L", 36.84), ("GND", 41.92), ("R", 48.16), ("GND", 53.24)):
         text(board, lbl, 13.8, y, 1.0, rot=90)
     text(board, "IN", 6.5, 30, 1.5)
